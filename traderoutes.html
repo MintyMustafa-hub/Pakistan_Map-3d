@@ -7,136 +7,10 @@
 <link rel="canonical" href="https://pakistan3datlas.com/traderoutes.html">
 <link rel="icon" type="image/png" href="image/favicon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="Pakistan 3D Atlas: Trade Routes"><meta property="og:description" content="Interactive map of CPEC, roads, railways and sea routes linking Pakistan with its region."><meta property="og:url" content="https://pakistan3datlas.com/traderoutes.html"><meta property="og:image" content="https://pakistan3datlas.com/image/logo.png">
-<script>try{const t=localStorage.getItem('atlas-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const g=k=>localStorage.getItem(k),t=g('atlas-theme'),d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(d?g('atlas-Dark')||'night':g('atlas-Light')||'daylight')}catch(e){}</script>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/themes.css"><link rel="stylesheet" href="assets/site.css">
 <meta name="description" content="Interactive 2D map of Pakistan’s strategic setting: CPEC, the Arabian Sea, the Strait of Hormuz, and neighbouring countries. For Pakistan Studies.">
-<style>
-
-:root{--bg:#dbe7ee;--pn:rgba(255,255,255,.93);--tx:#1d2a2f;--bd:#0e7c66;--ac:#0e7c66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1e2b;--pn:rgba(18,28,32,.93);--tx:#e6eeee;--bd:#34454a;--ac:#3ec9a7}}
-:root[data-theme="dark"]{--bg:#0b1e2b;--pn:rgba(18,28,32,.93);--tx:#e6eeee;--bd:#34454a;--ac:#3ec9a7}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:13px system-ui,sans-serif}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#lab{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.l{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;display:none}
-.l.big{font-size:15px;letter-spacing:2px;font-weight:700}.l.big{ text-shadow:0 0 3px #000,0 0 4px #000,0 0 6px #000 }.l.sea{color:#9fd8ff;font-style:italic;letter-spacing:3px;font-size:13px}
-.ui{position:fixed;z-index:2;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:7px 10px}
-#top{top:calc(62px + env(safe-area-inset-top,0px));font-weight:700}
-#top small{font-weight:400;opacity:.75;display:block}
-#quick{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:4}#quick .c{padding:5px 10px;background:var(--pn);white-space:nowrap}
-#infow{bottom:calc(58px + env(safe-area-inset-bottom,0px));line-height:1.35;height:auto;min-height:0;max-height:min(32dvh,260px);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}#infow .hd{flex:0 0 auto}#info{flex:0 1 auto;height:auto;min-height:0;max-height:calc(32dvh - 52px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;pointer-events:auto;position:relative}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.tg{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;padding:3px 10px;font:inherit;font-weight:400}
-#bar{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:stretch;z-index:3}#bar #chips{position:static;flex:1;min-width:0}.lb{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#top.col{right:auto;width:auto}#top.col .ttl,#top.col small{display:none}
-#infow.col{left:auto;width:auto}#infow.col #info,#infow.col .hd b{display:none}
-#chips{bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;overflow-x:auto;padding:6px}
-.c{flex:none;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:16px;padding:6px 11px;font:inherit}
-.c.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.c.mix{border-color:var(--ac);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-#leg{top:calc(165px + env(safe-area-inset-top,0px));display:block;font-size:10px;line-height:1.5;padding:5px 8px}#leg div{display:inline-block;margin-right:9px;white-space:nowrap}body.tc #leg{top:calc(140px + env(safe-area-inset-top,0px))}#leg i{display:inline-block;width:12px;height:12px;border:1px solid #000;margin-right:6px;vertical-align:-2px}
-#info table{border-collapse:collapse;margin:6px 0}#info td{padding:2px 14px 2px 0;vertical-align:top}#info td:first-child{opacity:.7;white-space:nowrap}#info ul{margin:4px 0 0;padding-left:18px}
-@media(min-width:820px){#top{top:calc(8px + env(safe-area-inset-top,0px));right:auto;width:390px}#infow{left:auto;right:8px;bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));width:250px;font-size:12px}#infow{height:auto;min-height:0;max-height:min(62vh,560px);}#info{height:auto;max-height:calc(62vh - 52px);flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}#leg{right:auto;left:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px));font-size:11px;line-height:1.55;padding:7px 10px}#leg div{display:block;margin:0}body.tc #leg{top:auto}#top.col,#infow.col{width:auto}.lb{display:inline}}
-@media(max-height:520px) and (orientation:landscape){#top{top:calc(8px + env(safe-area-inset-top,0px));right:auto;width:auto;max-width:46vw}#quick{left:auto;right:calc(8px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));max-width:max(48vw,calc(100vw - 220px));justify-content:flex-end;background:transparent;border:0;border-radius:0;padding:0}#top small{padding-right:4px}#top small{display:none}#infow{left:auto;right:calc(8px + env(safe-area-inset-right,0px));bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));width:220px;font-size:11px}#infow{height:auto;min-height:0;max-height:min(58vh,300px);}#info{height:auto;max-height:calc(58vh - 52px);flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}#leg{right:auto;left:calc(8px + env(safe-area-inset-left,0px));top:calc(112px + env(safe-area-inset-top,0px));bottom:auto;width:auto;font-size:10px;line-height:1.4;padding:5px 8px}#leg div{display:block;margin:0}body.tc #leg{top:calc(80px + env(safe-area-inset-top,0px))}#chips{padding:3px 6px}.c{padding:4px 10px}#quick .c{padding:4px 8px}}
-
-/* Legend placement refinement: keep it high and clear of Help/instructions on phones. */
-@media (orientation: portrait) and (max-width: 819px) {
-  #leg { top: calc(125px + env(safe-area-inset-top,0px)); bottom: auto; }
-  body.tc #leg { top: calc(100px + env(safe-area-inset-top,0px)); bottom: auto; }
-  /* Portrait, instructions panel open: anchor it a fixed 12px above the legend so the gap to the legend stays constant and the panel sits midway between the top buttons and the legend. Collapsed state (#top.col) keeps its original position. */
-  #top:not(.col) { top: auto; bottom: calc(100% - (125px + env(safe-area-inset-top,0px)) + 12px); }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  /* Restore the original landscape legend height from the first HTML version. */
-  #leg, body.tc #leg {
-    top: calc(54px + env(safe-area-inset-top,0px));
-    bottom: auto;
-  }
-  /* Landscape only: compact legend rows so the last entries (Rivers) clear the bottom button bar. */
-  #leg { font-size: 9px; line-height: 1.1; padding: 3px 7px; }
-  #leg i { width: 8px; height: 8px; margin-right: 5px; vertical-align: -1px; }
-  #leg i[style*="height:4px"] { height: 3px !important; vertical-align: 1px; }
-}
-
-/* Desktop fix: move the button bar to the top-right so it no longer covers the instructions panel (top-left). */
-@media (min-width:820px){
-  #quick{left:auto;right:calc(8px + env(safe-area-inset-right,0px));width:max-content;max-width:calc(100vw - 420px);justify-content:flex-end}
-}
-/* Mid-width desktop windows (820-1000px): hide button text labels so the bar stays on one row and clears the Notes panel. */
-@media (min-width:820px) and (max-width:1000px){
-  #quick .lb{display:none}
-}
-
-/* Very narrow phones: tighten the button bar so it stays on one row instead of wrapping onto the instruction bar. */
-@media (max-width:359px){#quick{gap:4px}#quick .c{padding:5px 7px}}
-
-#cv{background:var(--sea);z-index:0}
-#svg{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{touch-action:manipulation}   /* no browser double-tap page zoom anywhere outside the map; the map and scrolling panels set their own touch-action */
-.ht{display:none}@media(pointer:coarse){.hm{display:none}.ht{display:inline}}
-#lab{z-index:1}
-.l{pointer-events:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
-.l.big{font-size:15px}
-.l.sea{pointer-events:none}
-.l.port{font-size:11px}
-.l.city,.l.stop{font-size:10.5px;font-weight:600;letter-spacing:0}
-.l.stop{font-size:9.5px;font-weight:500}
-.l.city::before,.l.stop::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px;box-shadow:0 0 0 1px var(--port-ring)}
-button,.c,.tg{cursor:pointer}
-#svg path.hit{cursor:pointer}
-#svg,#svg *{-webkit-tap-highlight-color:transparent;outline:none}
-#svg *:focus{outline:none}
-#lab,#lab *{-webkit-tap-highlight-color:transparent}
-:root{
-  --sea:#c3dceb;--land:#d9d3c6;--pk:#e4d7b0;--india:#e6d3c2;--china:#d5dbe3;--russia:#d4d8e4;
-  --iran:#e3d5c4;--afg:#ddd6c6;--casia:#d5ddd4;--line:#2a3330;--line-soft:#5c675f;
-  --grat:rgba(30,50,60,.28);--kashmir:#e4d0c8;--kashmir-line:#7a4a55;
-  --sindh:#c5d7a4;--baloch:#e0d0b4;--punjab:#f3e2b0;--kpk:#c9e4d6;--gb:#d5dbe6;--ajk:#e6d3c0;--ict:#efe0c2;
-  --loc:#e10600;--cpec:#e2520c;--landroute:#85560f;--rail:#2b2f36;--sea-route:#1257b0;--casing:#fff;--cpec-casing:#fff;
-  --port:#102027;--port-ring:#fff
-}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --sea:#0c3348;--land:#243430;--pk:#3d5340;--india:#3a332c;--china:#2c3844;--russia:#2e3648;
-  --iran:#3a332c;--afg:#33362e;--casia:#2a3832;--line:#d5e2dc;--line-soft:#8ea099;
-  --grat:rgba(190,220,230,.16);--kashmir:#4a3b40;--kashmir-line:#e7b7c0;
-  --sindh:#5f7348;--baloch:#6d624c;--punjab:#7d7348;--kpk:#4e6d5e;--gb:#5d6774;--ajk:#6a5e50;--ict:#8a7b58;
-  --loc:#ff3b30;--cpec:#ff7a2f;--landroute:#e6b368;--rail:#eef2f4;--sea-route:#62c0ff;--casing:#0a161c;--cpec-casing:#0a161c;
-  --port:#f4f7f8;--port-ring:#071820
-}}
-:root[data-theme="dark"]{
-  --sea:#0c3348;--land:#243430;--pk:#3d5340;--india:#3a332c;--china:#2c3844;--russia:#2e3648;
-  --iran:#3a332c;--afg:#33362e;--casia:#2a3832;--line:#d5e2dc;--line-soft:#8ea099;
-  --grat:rgba(190,220,230,.16);--kashmir:#4a3b40;--kashmir-line:#e7b7c0;
-  --sindh:#5f7348;--baloch:#6d624c;--punjab:#7d7348;--kpk:#4e6d5e;--gb:#5d6774;--ajk:#6a5e50;--ict:#8a7b58;
-  --loc:#ff3b30;--cpec:#ff7a2f;--landroute:#e6b368;--rail:#eef2f4;--sea-route:#62c0ff;--casing:#0a161c;--cpec-casing:#0a161c;
-  --port:#f4f7f8;--port-ring:#071820
-}
-.l{color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 6px #000}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .l{color:#122028;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}}
-:root[data-theme="light"] .l{color:#122028;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
-#info .topic{display:inline-block;margin:3px 4px 0 0;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:14px;padding:4px 8px;font:inherit;cursor:pointer}
-#info .topic:hover{border-color:var(--ac);color:var(--ac)}
-
-/* Line samples in the legend, centred on the text. */
-#leg i[style*="height:4px"]{vertical-align:3px}
-/* Route rows in the legend are switches: tap one to show or hide that kind of route. */
-#leg button{display:block;width:100%;margin:0;padding:1px 0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;white-space:nowrap}
-#leg button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
-#leg svg{width:26px;height:9px;margin-right:6px;vertical-align:-1px;overflow:visible}
-#leg .cap{opacity:.7;font-weight:600;display:block}
-@media (orientation:portrait) and (max-width:819px){#leg button{display:inline-block;width:auto;margin-right:10px;padding:5px 0}#leg .cap,#leg .bg{display:none}}
-@media (max-height:520px) and (orientation:landscape){#leg button{padding:3px 0}#leg .bg{display:none}}
-button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-
-/* Hamburger menu (added): sits at the end of the top-right button bar, reuses the .c chip look. */
-#navMenu{position:relative;margin-left:auto;flex:none}
-#navBtn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:34px;padding:5px 10px;background:var(--pn);cursor:pointer;touch-action:manipulation}
-#navBtn svg{width:18px;height:18px;display:block;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none;pointer-events:none}
-#navDrop{position:absolute;top:calc(100% + 6px);right:0;min-width:170px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:10}
-#navDrop[hidden]{display:none}
-#navDrop a{display:block;padding:10px 12px;border-radius:8px;color:var(--tx);text-decoration:none;font:inherit;font-weight:600;white-space:nowrap;min-height:20px}
-#navDrop a:hover,#navDrop a:focus-visible{background:var(--ac);color:#fff;outline:none}
-#navDrop a.chai{display:flex;align-items:center;gap:8px;margin-top:4px;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;padding-top:11px}
-#navDrop a.chai svg{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
-</style>
 </head>
 <body>
 <div id="cv"><svg id="svg" role="img" aria-label="Map of Pakistan and regional trade routes"></svg></div>
@@ -144,19 +18,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:
 <p>An interactive 2D map for Pakistan Studies. Pan and zoom a regional map of Pakistan, neighbouring countries, the Arabian Sea, the Gulf of Oman, the Strait of Hormuz and the Persian Gulf. The China–Pakistan Economic Corridor is drawn along its real road alignment from Kashgar to Gwadar. Maritime lines are illustrative corridors, not ship tracks. Tap a port, route or label for notes. Country outlines are Natural Earth 1:50m (public domain). Provincial boundaries and the Line of Control come from this atlas’s existing geographic data.</p>
 </section>
 <div id="lab"></div>
-<div class="ui" id="top"><div class="hd"><span class="ttl">Pakistan Atlas</span><button class="tg" id="tb" type="button">Hide</button></div>
-<small><span class="hm">Scroll, pinch or + / −: zoom · Double-click: 2× / 4× / reset · Drag, Ctrl + move or Ctrl + scroll: pan</span><span class="ht">Drag: pan · Pinch or double-tap: zoom</span> · Tap a port, route or label for notes · No rotation</small></div>
-<div id="quick">
-<button class="c" id="rp" type="button" title="Report a mistake"><span>⚑ Report</span><span class="lb"> a mistake</span></button>
-<button class="c" id="resetView" type="button">Reset view</button>
-<button class="c" id="changeView" type="button">Change view</button>
-<button class="c" id="tm" type="button"></button>
-<div id="navMenu"><button type="button" class="c" id="navBtn" aria-label="Open navigation menu" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="navDrop" hidden><a href="./" id="navHome">Back to Pakistan Map</a><a href="https://www.chailink.co/mintymustafa" id="navChai" class="chai" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v2M11 3.5v2"/></svg>Buy me a chai</a></div></div>
+<header id="hdr">
+<a class="brand" href="./" aria-label="Pakistan 3D Atlas, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.9 17.2L14.4 19.4L15.4 19.8L15.3 20.9L16.2 21.3L16.9 23.7L16.5 24.1L13.3 24.0L13.3 24.5L11.5 24.8L10.7 23.2L10.0 22.9L10.1 22.4L9.8 21.8L9.5 21.7L9.8 22.0L7.0 22.4L5.4 22.0L2.4 22.6L2.5 20.3L4.6 19.6L4.8 18.7L4.0 18.5L4.0 16.8L2.4 16.0L1.0 13.9L3.6 14.6L9.4 13.8L9.6 12.0L10.3 11.3L11.4 11.3L11.7 11.1L11.4 10.8L12.3 10.3L13.4 10.7L14.0 10.1L13.9 9.3L14.6 8.5L14.3 8.2L15.6 7.6L14.9 6.4L16.8 6.3L16.6 5.4L17.7 3.8L17.0 2.7L18.6 1.5L23.2 1.0L24.3 1.6L24.5 2.8L26.6 3.7L29.6 2.7L31.0 3.5L30.7 5.1L29.9 5.6L29.7 6.4L29.0 6.5L29.0 7.5L29.8 7.7L30.1 8.7L29.8 9.1L29.0 9.5L28.7 8.8L28.0 9.2L28.1 8.7L26.5 8.6L25.7 7.8L24.2 8.4L24.2 9.1L22.2 10.4L22.4 11.7L20.3 13.7L19.7 15.3L18.8 15.9L18.0 17.3L16.2 17.8z"/></svg><span>Pakistan 3D Atlas</span></a>
+<nav class="pages" aria-label="Maps"><a href="./" id="navHome">Relief map</a><a href="traderoutes.html" id="navTrade" aria-current="page">Trade routes</a></nav>
+<div class="sp"></div>
+<div class="right">
+<button type="button" class="hb" id="searchBtn" aria-label="Find a place"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a place</span></button>
+<button type="button" class="hb" id="skinBtn" aria-label="Themes" aria-expanded="false" aria-controls="skins"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span>Themes</span></button>
+<button type="button" class="hb" id="navBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="pop" id="skins" hidden><h2>Themes</h2><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
+<div class="pop" id="navDrop" hidden><button type="button" id="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About and sources</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform" target="_blank" rel="noopener noreferrer" id="rp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>Report a mistake</a><a href="https://www.chailink.co/mintymustafa" id="navChai" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2M11 3.500v2"/></svg>Buy me a chai</a></div>
 </div>
-<div class="ui" id="infow"><div class="hd"><b>Notes</b><button class="tg" id="ib" type="button">Hide</button></div>
-<div id="info"></div></div>
-<div id="bar"><div class="ui" id="chips"></div></div>
-<div class="ui" id="leg"></div>
+</header>
+<aside id="panel" aria-label="Map guide">
+<button type="button" id="hidePanel" aria-label="Hide panel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="tabs" role="tablist"><button type="button" role="tab" data-t="explore" aria-controls="t-explore"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Explore</button><button type="button" role="tab" data-t="notes" aria-controls="t-notes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Notes</button><button type="button" role="tab" data-t="layers" aria-controls="t-layers"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Layers</button></div>
+<section class="pane" id="t-explore" role="tabpanel" hidden><input id="find" type="search" autocomplete="off" placeholder="Port, route, country, city" aria-label="Find a place"><ul id="hits" hidden></ul><div id="groups"></div></section>
+<section class="pane" id="t-notes" role="tabpanel" aria-live="polite"></section>
+<section class="pane lay" id="t-layers" role="tabpanel" hidden><div class="acts"><button type="button" class="b" id="showAll">Show all</button><button type="button" class="b" id="hideAll">Hide all</button><button type="button" class="b" id="routeBtn">Hide routes</button></div><div id="rows"></div></section>
+</aside>
+<div id="mapctl"><button type="button" id="resetView">Reset view</button><button type="button" id="changeView">Change view</button></div>
+<script src="assets/site.js"></script>
 <script src="data/traderoutes-geo.js"></script>
 <script>
 /* Lambert conformal conic, centred on Pakistan (69 E, 31 N). It keeps shapes true across Eurasia, where a flat lon/lat grid would
@@ -234,16 +116,21 @@ const NOTE_BY_COUNTRY = {
 };
 
 const NO_OUTLINE = new Set(['Pakistan', 'Siachen Glacier', 'Northern Cyprus', 'Bir Tawil']);   // Pakistan's edge comes from its provinces
-let outlines = '';
+let outlines = '', land = '';
 GEO.countries.forEach(c => {
   const note = NOTE_BY_COUNTRY[c.name] || '', d = c.polys.map(poly => poly.map(ringD).join('')).join(''), pk = c.name === 'Pakistan';
   el('path', {
     d, fill:'var(--' + c.tint + ')', stroke:'none', 'fill-rule':'evenodd',
     'data-note': note && !pk ? note : null, class: note && !pk ? 'hit' : null, 'pointer-events': pk ? 'none' : null
   }, gLand);
+  land += d;
   if (!NO_OUTLINE.has(c.name)) outlines += d;
 });
-el('path', {d:outlines, fill:'none', stroke:'var(--line)', 'stroke-width':'1', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke', opacity:'0.7'}, gBorders);
+el('path', {d:outlines, fill:'none', stroke:'var(--line)', style:'stroke-width:var(--bw)', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke', opacity:'0.7'}, gBorders);
+
+/* Water lines along the coast, for the themes that draw them: wide strokes under the land, so only the sea side shows. */
+const gCoast = el('g', {id:'gCoast', 'pointer-events':'none'}); viewport.insertBefore(gCoast, gLand);
+[['c3', 26], ['c2', 17], ['c1', 7]].forEach(([c, w]) => el('path', {d:land, fill:'none', stroke:'var(--' + c + ')', 'stroke-width':w, 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, gCoast));
 
 const PROV_NOTE = {sindh:'Sindh', balochistan:'Balochistan', punjab:'Punjab', kpk:'Khyber Pakhtunkhwa', gb:'Gilgit-Baltistan', ajk:'Kashmir', ict:'Islamabad'};
 const PROV_CLASS = {sindh:'sindh', balochistan:'baloch', punjab:'punjab', kpk:'kpk', gb:'gb', ajk:'ajk', ict:'ict'};
@@ -292,8 +179,8 @@ function route(group, keys, o) {
   line('transparent', 16);
 }
 const CPEC = {color:'var(--cpec)', casing:'var(--cpec-casing)', width:4.4, dash:'11 6', note:'CPEC'};
-route(gSeaR, ['sea_suez', 'sea_malacca'], {color:'var(--sea-route)', width:1.9, dash:'5 6', note:'Ocean links'});
-route(gSeaR, ['sea_gulf', 'sea_karachi', 'sea_qasim'], {color:'var(--sea-route)', width:3.2, dash:'8 6', note:'Maritime route'});
+route(gSeaR, ['sea_suez', 'sea_malacca'], {color:'var(--sea-route)', casing:'var(--sea-casing)', width:1.9, dash:'5 6', note:'Ocean links'});
+route(gSeaR, ['sea_gulf', 'sea_karachi', 'sea_qasim'], {color:'var(--sea-route)', casing:'var(--sea-casing)', width:3.2, dash:'8 6', note:'Maritime route'});
 route(gLandR, ['n5'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'N-5 highway'});
 route(gLandR, ['m1', 'm2', 'm3', 'm4', 'm5', 'm9'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Motorways'});
 route(gLandR, ['n10'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Makran Coastal Highway'});
@@ -354,7 +241,7 @@ const LABEL_Z = {
 function addLabel(o) {
   if (o.z == null) o.z = LABEL_Z[o.t] != null ? LABEL_Z[o.t] : (o.tier <= 1 ? 1.35 : o.tier === 2 ? 1.8 : 3);
   const node = document.createElement('div');
-  node.className = 'l' + (o.cls ? ' ' + o.cls : '');
+  node.className = 'l c-' + o.cat + (o.cls ? ' ' + o.cls : '');
   o.dot = /\b(city|stop)\b/.test(o.cls || '');
   node.textContent = o.t;
   lab.appendChild(node);
@@ -432,27 +319,18 @@ const BASE_W = 45 * COS * SCALE, BASE_H = 40 * SCALE;   // the original default 
 function baseScale() {
   return Math.min((Math.max(1, innerWidth) - 56) / BASE_W, (Math.max(1, innerHeight) - 56) / BASE_H);
 }
-/* The part of the screen the map can use. On portrait phones the legend and Notes cover the top and bottom, so views are centred between them. */
-function freeRect() {
-  const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
-  if (W >= 820 || W > H) return [0, 0, W, H];
-  const box = id => document.getElementById(id).getBoundingClientRect(), leg = box('leg'), notes = box('infow');
-  const top = Math.max(box('quick').bottom, box('top').bottom, leg.height ? leg.bottom : 0), bottom = document.getElementById('infow').classList.contains('col') ? box('bar').top : notes.top;
-  return bottom - top > 160 ? [0, top, W, bottom] : [0, 0, W, H];
-}
-/* Screen rectangles of the UI panels. Labels never sit under them, so no label shows through or is half-covered by the Notes panel, legend or buttons. */
+/* The part of the window the header and panel leave free: views are centred in it and labels stay inside it. */
+const freeRect = () => SITE.free();
 function uiRects() {
-  const out = [], push = n => { if (!n) return; const r = n.getBoundingClientRect(); if (r.width > 0 && r.height > 0) out.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]); };
-  ['top', 'infow', 'chips'].forEach(id => push(document.getElementById(id)));
-  document.querySelectorAll('#quick > *').forEach(push);
-  const leg = document.getElementById('leg'); if (leg && leg.style.display !== 'none') push(leg);
-  return out;
+  const f = freeRect(), W = innerWidth, H = innerHeight, c = SITE.$('mapctl').getBoundingClientRect(), h = SITE.$('hidePanel').getBoundingClientRect();
+  return [[h.left, h.top, h.right, h.bottom], [-99, -99, W + 99, f[1] + 2], [-99, -99, f[0] ? f[0] + 2 : -99, H + 99], [-99, f[3] < H ? f[3] - 2 : H + 99, W + 99, H + 99], [c.left - 4, c.top - 4, c.right + 4, c.bottom + 4]];
 }
+let chosenLabel = null;   // the label being read about: highlighted and always shown
 function placeLabels() {
   const W = innerWidth, H = innerHeight, used = [], held = [], zoom = view.k / baseScale(), ui = uiRects();
   // Importance first (lower `pri` wins). A label that is already showing gets a small head start over newcomers of
   // similar rank, so a label that has appeared is not bumped out and back in as the zoom changes.
-  const order = LB.slice().sort((a, b) => (a.pri - (a.s ? 3 : 0)) - (b.pri - (b.s ? 3 : 0)));
+  const rank = l => l.pri - (l.s ? 3 : 0) - (l === chosenLabel ? 1000 : 0), order = LB.slice().sort((a, b) => rank(a) - rank(b));
   for (const l of order) {
     if (!l.w) {
       l.el.style.display = 'block';
@@ -467,18 +345,18 @@ function placeLabels() {
     if (l.z === 0) l.zv = true;
     else if (l.zv && zoom < l.z * 0.97) l.zv = false;
     else if (!l.zv && zoom >= l.z * 1.03) l.zv = true;
-    let s = labelOn(l) && l.zv && x > -80 && y > -30 && x < W + 80 && y < H + 30;
+    let s = labelOn(l) && (l.zv || l === chosenLabel) && x > -80 && y > -30 && x < W + 80 && y < H + 30;
     if (s) {
       const w = l.w, h = l.h;
       // Already-visible labels keep a smaller clearance, so a label is not dropped by a one-pixel nudge.
-      const a = l.dot ? x - 2.5 : x - w / 2, b = y - h / 2, pad = l.s ? 2 : 6;
+      const a = l.dot ? x - 2.5 : x - w / 2, b = l.note === "Gwadar Port" ? y - h - 3 : y - h / 2, pad = l.s ? 2 : 6;
       for (const u of ui) if (a < u[2] && a + w > u[0] && b < u[3] && b + h > u[1]) { s = false; break; }
       if (s) for (const u of used) if (a - pad < u[2] && a + w + pad > u[0] && b - pad < u[3] && b + h + pad > u[1]) { s = false; break; }
       // A label that is eligible at this zoom but blocked by a more important one reserves its slot, so lesser labels
       // do not take the space only to be bumped out the moment it fits.
       if (s) for (const u of held) if (a - 2 < u[2] && a + w + 2 > u[0] && b - 2 < u[3] && b + h + 2 > u[1]) { s = false; break; }
       if (l.pri >= 38 && (a < 0 || a + w > W)) s = false;   // minor labels are not shown cut off at the screen edge
-      if (s) { used.push([a, b, a + w, b + h]); l.el.style.transform = 'translate(' + a + 'px,' + b + 'px)'; l.sx = x; l.sy = y; }
+      if (s) { used.push([a, b, a + w, b + h]); l.el.style.transform = 'translate(' + a + 'px,' + b + 'px)'; l.sx = x; l.sy = b + h / 2; }
       else if (l.pri <= 8) held.push([a, b, a + w, b + h]);
     }
     l.s = s;
@@ -487,7 +365,7 @@ function placeLabels() {
 }
 
 function clampView() {   // the map can never be dragged or zoomed out of sight
-  const W = innerWidth, H = innerHeight, cx = (W / 2 - view.x) / view.k, cy = (H / 2 - view.y) / view.k;
+  const f = freeRect(), cx = ((f[0] + f[2]) / 2 - view.x) / view.k, cy = ((f[1] + f[3]) / 2 - view.y) / view.k;
   view.x += (cx - Math.max(-560, Math.min(560, cx))) * view.k;
   view.y += (cy - Math.max(-430, Math.min(400, cy))) * view.k;
 }
@@ -577,14 +455,14 @@ function zoomAnimated(cx, cy, factor, ms = ANIM_MS) {   // eased zoom about a sc
 const LEVELS = [2, 4], LEVEL_TOL = 1.03;
 var lvlMemo = null;   // {k, t}: where the last double-click animation was heading, so a quick second double-click steps on from there. var: fitBox() clears it at start-up.
 const zoomMs = r => Math.max(260, Math.min(560, 200 + 140 * Math.abs(Math.log2(r))));   // longer for bigger changes
-function animateTo(T, ms) {   // eased move to a complete view {x, y, k}: the scale and the point at the screen centre are interpolated together, so the map glides without a jump
+function animateTo(T, ms, stay) {   // eased move to a complete view {x, y, k}: the scale and the point at the screen centre are interpolated together, so the map glides without a jump
   cancelAnim();
-  const w = innerWidth, h = innerHeight, v = {x: view.x, y: view.y, k: view.k};
+  const f0 = freeRect(), w = f0[0] + f0[2], h = f0[1] + f0[3], v = {x: view.x, y: view.y, k: view.k};
   const c0 = [(w / 2 - v.x) / v.k, (h / 2 - v.y) / v.k], c1 = [(w / 2 - T.x) / T.k, (h / 2 - T.y) / T.k];
   const t0 = performance.now();
   const step = now => {
     const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - t, 3);
-    if (t >= 1) { view.x = T.x; view.y = T.y; view.k = T.k; touched = false; }   // arrived at the default view: same state as Reset view
+    if (t >= 1) { view.x = T.x; view.y = T.y; view.k = T.k; touched = !!stay; }   // arrived at the default view: same state as Reset view
     else { const k = v.k * Math.pow(T.k / v.k, e); view.k = k; view.x = w / 2 - (c0[0] + (c1[0] - c0[0]) * e) * k; view.y = h / 2 - (c0[1] + (c1[1] - c0[1]) * e) * k; touched = true; }
     apply();
     anim = t < 1 ? requestAnimationFrame(step) : 0;
@@ -612,7 +490,7 @@ const typing = t => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.t
 function keyStep(now) {
   const dt = keyT ? Math.max(0, Math.min(0.05, (now - keyT) / 1000)) : 0; keyT = now; keyRaf = 0;
   let d = 0; for (const v of keysHeld.values()) d += v;
-  if (d) zoomAt(innerWidth / 2, innerHeight / 2, Math.exp(Math.sign(d) * KEY_RATE * NAV.keyZoom * dt));
+  if (d) zoomAt((freeRect()[0] + freeRect()[2]) / 2, (freeRect()[1] + freeRect()[3]) / 2, Math.exp(Math.sign(d) * KEY_RATE * NAV.keyZoom * dt));
   if (keysHeld.size) keyRaf = requestAnimationFrame(keyStep); else keyT = 0;
 }
 addEventListener('keydown', e => {
@@ -711,13 +589,14 @@ function endPointer(e, canTap) {
     lastTap = {t:e.timeStamp, x:e.clientX, y:e.clientY};
     const id = pick(e.clientX, e.clientY);
     if (id && NOTES[id]) { pendNote = id; clearTimeout(tapTimer); tapTimer = setTimeout(flushNote, DBL_MS); }
+    else if (SITE.phone()) SITE.shut();
     return;
   }
   if (touchy) lastTap = null;                      // a drag or pinch ends any double-tap in progress
   if (secondDown) { secondDown = false; flushNote(); }   // the second touch turned out to be a drag: show the first tap's notes now
   if (tap) {
     const id = pick(e.clientX, e.clientY);
-    if (id && NOTES[id]) show({t:id});
+    if (id && NOTES[id]) show({t:id}); else if (SITE.phone()) SITE.shut();
   }
 }
 svg.addEventListener('pointerup', e => endPointer(e, true));
@@ -864,7 +743,7 @@ const NOTE_DETAILS = {
 'New Delhi':{description:'New Delhi is the capital of India.', significance:'Shown as a regional reference point east of Pakistan.'},
 'Zahedan':{description:'Zahedan is an Iranian city near the Pakistan border.', significance:'It lies near the Taftan crossing used by the Quetta–Taftan land route.'},
 'Bandar Abbas':{description:'Bandar Abbas is an Iranian port city on the northern shore of the Strait of Hormuz.', significance:'It marks the Iranian side of the strait through which the maritime route on this map is drawn.'},
-'Strategic location':{description:'Pakistan sits where South Asia meets West Asia and Central Asia. To the south is the Arabian Sea. To the west is Iran. To the north-west is Afghanistan, and beyond it the landlocked Central Asian states. To the north, the Karakoram connects Gilgit-Baltistan with western China. To the east is India.', significance:'The practical consequences on this map are a coastline, three deep-sea ports, a mountain land corridor toward Kashgar, and a land crossing toward Iran. Access onward to Central Asia is real as geography and limited as infrastructure: Afghanistan lies in between, so the roads through Torkham and Chaman matter.'},
+'Strategic location':{description:'Pakistan sits where South Asia meets West Asia and Central Asia. To the south is the Arabian Sea. To the west is Iran. To the north-west is Afghanistan, and beyond it the landlocked Central Asian states. To the north, the Karakoram connects Gilgit-Baltistan with western China. To the east is India.', significance:'The practical consequences on this map are a coastline, three seaports, a mountain land corridor toward Kashgar, and a land crossing toward Iran. Access onward to Central Asia is real as geography and limited as infrastructure: Afghanistan lies in between, so the roads through Torkham and Chaman matter.'},
 'Resources and trade':{description:'The Indus basin is Pakistan’s agricultural core, because snowmelt and irrigation support the plains of Punjab and Sindh. Balochistan is sparsely populated and holds significant mineral and energy resources. Sui, in Balochistan, is the country’s best-known natural-gas field. The coast adds ports, fisheries and the Indus delta.', significance:'Trade on this map means the ports (Karachi, Port Qasim, Gwadar), the sea approaches, CPEC toward China, and the Taftan crossing toward Iran. Reserve tonnages and revenue figures are left out, because this atlas is not quoting a statistical yearbook.'},
 'Fortress of Islam':{description:'“Fortress of Islam” is a political phrase used in some Pakistani writing and teaching. It is not a fort, a province, or a boundary, so it is not drawn on the map. In that usage it means the idea of Pakistan as a secure homeland and a stronghold for Muslims of the region, often linked with the Two-Nation Theory and with Pakistan’s place beside Muslim societies in West and Central Asia.', significance:'Treat it as ideology, not geography. People disagree about what the phrase should imply for foreign policy, defence, and relations with other Muslim countries. This atlas only records that the phrase exists in Pakistan Studies discussion. It does not endorse it or turn it into a map layer.'},
 'Ideology chart':{description:'A simplified study sketch of how the phrase is sometimes taught. It is not an official chart, and the arrows are not proof that one idea caused the next.', significance:'Muslim political identity in British India → the Two-Nation Theory → Pakistan as a separate state in 1947 → the idea of a secure Muslim homeland → “Fortress of Islam” language in some political and educational writing → in those same discussions, an emphasis on defence, Islamic solidarity, and Pakistan’s position between Muslim regions of West and Central Asia. Geography (passes, ports, neighbours) can be taught beside this sketch. It should not be confused with the Line of Control or with CPEC.'}
@@ -881,119 +760,113 @@ const WIKI = {
 'Strategic location':'Pakistan','Lahore':'Lahore','Peshawar':'Peshawar','Quetta':'Quetta','Gilgit':'Gilgit','Multan':'Multan','Faisalabad':'Faisalabad','Hyderabad':'Hyderabad, Sindh','Kabul':'Kabul','Kandahar':'Kandahar','New Delhi':'New Delhi','Zahedan':'Zahedan','Bandar Abbas':'Bandar Abbas','Resources and trade':'Economy of Pakistan','Fortress of Islam':'Two-Nation Theory','Ideology chart':'Two-Nation Theory'
 };
 function wikiFor(title){const page=WIKI[title];return page?'https://en.wikipedia.org/wiki/'+encodeURIComponent(page.replace(/ /g,'_')):'';}
-function escapeNote(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));}
 const NOTES = FACTS;
 
-function tgl(w,b,onT,off){const e=document.getElementById(w),x=document.getElementById(b);x.onclick=()=>{e.classList.toggle('col');x.textContent=e.classList.contains('col')?off:onT;document.body.classList.toggle('tc',document.getElementById('top').classList.contains('col'));placeLabels();}}
-tgl('top','tb','Hide','Help');tgl('infow','ib','Hide','Notes');
-
-function show(l){
-  const w=document.getElementById('infow');w.classList.remove('col');document.getElementById('ib').textContent='Hide';
-  const title=l.t, detail=NOTE_DETAILS[title]||{}, facts=FACTS[title]||[], wiki=wikiFor(title);
-  let html='<b>'+escapeNote(title)+'</b>';
-  if(facts.length)html+='<table>'+facts.map(r=>'<tr><td>'+escapeNote(r[0])+'</td><td>'+escapeNote(r[1])+'</td></tr>').join('')+'</table>';
-  if(detail.description)html+='<p><b>About:</b> '+escapeNote(detail.description)+'</p>';
-  if(detail.significance)html+='<p><b>Why it matters:</b> '+escapeNote(detail.significance)+'</p>';
-  if(title==='Ideology chart'){
-    html+=`<div style="margin:8px 0;padding:8px;border:1px solid var(--bd);border-radius:10px;line-height:1.45">
-      <div>Muslim political identity in British India</div>
-      <div style="opacity:.7;padding-left:8px">↓</div>
-      <div>Two-Nation Theory</div>
-      <div style="opacity:.7;padding-left:8px">↓</div>
-      <div>Pakistan, 1947 — a separate state</div>
-      <div style="opacity:.7;padding-left:8px">↓</div>
-      <div>Idea of a secure Muslim homeland</div>
-      <div style="opacity:.7;padding-left:8px">↓</div>
-      <div>“Fortress of Islam” language in some textbooks and speeches</div>
-      <div style="opacity:.7;padding-left:8px">↓</div>
-      <div>Emphasis, in those discussions, on defence, Islamic solidarity, and Pakistan’s place between West, Central and South Asia</div>
-      <p style="margin:8px 0 0;opacity:.75"><i>Study sketch only. The arrows are not evidence that one step caused the next.</i></p>
-    </div>`;
-  }
-  if(wiki)html+='<p><a href="'+escapeNote(wiki)+'" target="_blank" rel="noopener noreferrer">Read more on Wikipedia ↗</a></p>';
-  html+=topicButtons();
-  const inf=document.getElementById('info');
-  inf.innerHTML=html;inf.scrollTop=0;
-  inf.querySelectorAll('.topic').forEach(b=>b.onclick=()=>show({t:b.dataset.t}));
-  if(typeof placeLabels==='function'&&typeof LB!=='undefined')placeLabels();
+/* ---------- index, notes and moving to a place ---------- */
+const TOPICS = ['Strategic location', 'Resources and trade', 'Ocean links', 'Fortress of Islam', 'Ideology chart'];
+const TOPIC_NAMES = {'Strategic location':'Pakistan’s strategic location', 'Ocean links':'Comparing sea and land routes', 'Ideology chart':'Ideology flowchart'};
+const ROUTE_LINES = {'CPEC':['cpecN','m14','cpecW'], 'Motorways':['m1','m2','m3','m4','m5','m9'], 'N-5 highway':['n5'], 'Quetta–Taftan':['n40'], 'Makran Coastal Highway':['n10'], 'Afghan border roads':['torkham','chaman'],
+  'Main Line 1 (ML-1)':['ml1'], 'Quetta–Taftan railway (ML-3)':['ml3'], 'Maritime route':['sea_gulf','sea_karachi','sea_qasim'], 'Ocean links':['sea_suez','sea_malacca']};
+const ROUTE_KIND = {'CPEC':'cpec', 'Main Line 1 (ML-1)':'rail', 'Quetta–Taftan railway (ML-3)':'rail', 'Maritime route':'sea', 'Ocean links':'sea'};
+const item = (t, sub) => ({t, sub, note:t});
+const GROUPS = [
+  ['Study topics', TOPICS.map(t => ({t:TOPIC_NAMES[t] || t, note:t}))],
+  ['Routes', Object.keys(ROUTE_LINES).filter(k => k !== 'Ocean links').map(t => item(t))],
+  ['Ports and straits', ['Gwadar Port','Karachi Port','Port Qasim','Strait of Hormuz','Bab-el-Mandeb','Suez Canal','Strait of Malacca'].map(t => item(t))],
+  ['Countries', ['PAKISTAN','CHINA','IRAN','AFGHANISTAN','INDIA','RUSSIA','KAZAKHSTAN','UZBEKISTAN','TURKMENISTAN','TAJIKISTAN','KYRGYZSTAN','OMAN','UAE','SAUDI ARABIA','IRAQ'].map(t => item(t))],
+  ['Provinces and regions', ['Punjab','Sindh','Balochistan','Khyber Pakhtunkhwa','Gilgit-Baltistan','Kashmir','Islamabad','Line of Control (LOC)'].map(t => item(t))],
+  ['Seas', ['ARABIAN SEA','Persian Gulf','Gulf of Oman'].map(t => item(t))],
+  ['Cities', ['Kashgar','Lahore','Peshawar','Quetta','Gilgit','Multan','Faisalabad','Hyderabad','Kabul','Kandahar','Zahedan','Bandar Abbas','New Delhi'].map(t => item(t))]
+];
+const labelFor = id => LB.filter(l => l.note === id).sort((a, b) => a.pri - b.pri)[0];
+const linesOf = id => ROUTE_LINES[id];
+function show(l) {
+  const id = l.t, detail = NOTE_DETAILS[id] || {}, g = GROUPS.find(g => g[1].some(i => i.note === id)), list = g ? g[1] : [], at = list.findIndex(i => i.note === id);
+  const canGo = !!(linesOf(id) || labelFor(id)), kind = g ? {'Study topics':'Study topic', 'Routes':'Route', 'Ports and straits':/Port|Qasim/.test(id) ? 'Port' : 'Strait or canal', 'Countries':'Country', 'Provinces and regions':'Province or region', 'Seas':'Sea', 'Cities':'City'}[g[0]] : '';
+  if (chosenLabel) { chosenLabel.el.classList.remove('sel'); chosenLabel.w = 0; }
+  chosenLabel = labelFor(id) || null;
+  if (chosenLabel) { chosenLabel.el.classList.add('sel'); chosenLabel.w = 0; }
+  if (!l.quiet) SITE.open('notes');
+  const flow = ['Muslim political identity in British India', 'Two-Nation Theory', 'Pakistan, 1947: a separate state', 'Idea of a secure Muslim homeland', '“Fortress of Islam” language in some textbooks and speeches', 'Emphasis, in those discussions, on defence, Islamic solidarity, and Pakistan’s place between West, Central and South Asia'];
+  SITE.note({title:TOPIC_NAMES[id] || id, kind:id === 'Line of Control (LOC)' ? 'Line of Control' : kind, facts:id === 'Ideology chart' ? [] : FACTS[id], lead:detail.description,
+    html:id === 'Ideology chart' ? '<ol class="flow">' + flow.map(f => '<li>' + f + '</li>').join('') + '</ol><p>Study sketch only. The order is not evidence that one step caused the next.</p>' : l.html || '',
+    sections:detail.significance && id !== 'Ideology chart' ? [['Why it matters', detail.significance]] : [], wiki:wikiFor(id),
+    go:canGo ? () => goTo(id) : null, prev:list[at - 1], next:at >= 0 ? list[at + 1] : null, open:i => { show({t:i.note}); goTo(i.note); }, foot:l.foot});
+  placeLabels();
 }
-function topicButtons(){
-  const topics=[['Strategic location','Location'],['Resources and trade','Resources'],['CPEC','CPEC'],['Maritime route','Sea routes'],['Fortress of Islam','Fortress of Islam'],['Ideology chart','Ideology chart']];
-  return '<p style="margin-top:8px"><b>Study notes</b></p>'+topics.map(t=>'<button type="button" class="topic" data-t="'+escapeNote(t[0])+'">'+escapeNote(t[1])+'</button>').join('')+'<p style="margin:10px 0 0;opacity:.75">Map data: Natural Earth; motorways and N-10 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:inherit">© OpenStreetMap contributors</a></p>';
+/* Glide to a route (its whole length) or a place, switching its layer on if it was hidden. */
+function goTo(id) {
+  const keys = linesOf(id), lb = labelFor(id); if (!keys && !lb) return;
+  const layer = keys ? ROUTE_KIND[id] || 'road' : lb.cat; if (on[layer] === 0) { on[layer] = 1; sync(); }
+  let b;
+  if (keys) { const p = keys.flatMap(k => LN[k]), x = p.map(q => q[0]), y = p.map(q => q[1]); b = [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; }
+  else { const d = {countries:9, provinces:4.5, loc:3, ports:2.5}[lb.cat] || (/SEA|Gulf/.test(id) ? 7 : 2.5), c = {CHINA:16, RUSSIA:16, INDIA:12}[id] || d; b = [lb.lon - c, lb.lat - c * .8, lb.lon + c, lb.lat + c * .8]; }
+  const T = fitTarget(b[0], b[1], b[2], b[3], 34); lvlMemo = null;
+  animateTo(T, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 800, true);
 }
-show({t:'Strategic location'});
+SITE.index(GROUPS, i => { show({t:i.note}); goTo(i.note); });
+/* About page, opened from the menu. */
+SITE.$('about').onclick = () => {
+    SITE.$('navDrop').hidden = true;
+    SITE.open('notes');
+    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
+};
 
-/* theme */
-const tm=document.getElementById('tm'), rt=document.documentElement;
-const isD=()=>rt.dataset.theme?rt.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-function theme(){tm.innerHTML=isD()?'<span>☀</span><span class="lb"> Light</span>':'<span>☾</span><span class="lb"> Dark</span>';}
-tm.onclick=()=>{rt.dataset.theme=isD()?'light':'dark';try{localStorage.setItem('atlas-theme',rt.dataset.theme)}catch(e){}theme();};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!rt.dataset.theme)theme();});
-theme();
-
-/* layers */
-const ch=document.getElementById('chips');
-function sync(){
-  // Country and province colours/outlines always stay visible; the Countries and Provinces buttons only toggle their labels (see labelOn).
-  gLand.style.display = '';
-  gBorders.style.display = '';
-  gProv.style.display = '';
-  gIok.style.display = '';
+/* ---------- layers ---------- */
+const railSw = '<svg viewBox="0 0 28 18"><path d="M0 9h28" stroke="var(--rail)" stroke-width="1.5"/><path d="M3 9h25" stroke="var(--rail)" stroke-width="8" stroke-dasharray="1.6 5"/></svg>';
+SITE.layers([
+  ['Routes', [
+    {k:'cpec', label:'CPEC', line:SITE.line('var(--cpec)', 5, '10 4')},
+    {k:'road', label:'Other main roads', line:SITE.line('var(--landroute)', 3, '6 3')},
+    {k:'rail', label:'Railways', line:railSw},
+    {k:'sea', label:'Sea routes (illustrative)', line:SITE.line('var(--sea-route)', 3.5, '7 5').replace('<path', '<rect width="28" height="18" rx="2" fill="var(--sea)"/><path')}
+  ]],
+  ['Names and borders', [
+    {k:'countries', label:'Country names', line:SITE.line('var(--line)', 1.5)},
+    {k:'provinces', label:'Province names', line:SITE.line('var(--line-soft)', 1.5)},
+    {k:'loc', label:'Line of Control', line:SITE.line('var(--loc)', 3, '6 4')},
+    {k:'ports', label:'Ports and straits', line:'<svg viewBox="0 0 28 18"><circle cx="14" cy="9" r="5.5" fill="var(--port)" stroke="var(--port-ring)" stroke-width="2"/></svg>'},
+    {k:'places', label:'Cities and seas', line:'<svg viewBox="0 0 28 18"><circle cx="14" cy="9" r="3" fill="var(--tx)"/></svg>'}
+  ]],
+  ['Also on the map', [
+    {label:'Kashmir (disputed polygon)', fill:'repeating-linear-gradient(135deg,var(--kashmir) 0 4px,var(--kashmir-line) 4px 5px)'},
+    ...[['punjab','Punjab'],['sindh','Sindh'],['baloch','Balochistan'],['kpk','Khyber Pakhtunkhwa'],['gb','Gilgit-Baltistan']].map(x => ({label:x[1], fill:'var(--' + x[0] + ')'}))
+  ]]
+], on, () => sync());
+const routeBtn = SITE.$('routeBtn');
+function sync() {
+  // Country and province shapes always stay visible; their switches only toggle the names (see labelOn).
   gLoc.style.display = on.loc ? '' : 'none';
-  // One flag per kind of route drives its lines, arrows and labels. The Hide/Show routes button switches all of them together.
   gCpec.style.display = on.cpec ? '' : 'none';
   gSeaR.style.display = on.sea ? '' : 'none';
   gLandR.style.display = on.road ? '' : 'none';
   gRail.style.display = on.rail ? '' : 'none';
-  const any = anyRoute();
-  routeBtn.textContent = any ? 'Hide routes' : 'Show routes';
-  routeBtn.classList.toggle('on', any);
-  document.querySelectorAll('#leg button').forEach(b => b.setAttribute('aria-pressed', on[b.dataset.r] ? 'true' : 'false'));
   gPorts.style.display = on.ports ? '' : 'none';
-  for (const b of ch.querySelectorAll('.c')) if (b.dataset.k) { b.classList.toggle('on', !!on[b.dataset.k]); b.setAttribute('aria-pressed', on[b.dataset.k] ? 'true' : 'false'); }
+  routeBtn.textContent = anyRoute() ? 'Hide routes' : 'Show routes';
+  SITE.syncLayers(on);
   placeLabels();
 }
-function btn(t,k,fn,title){const b=document.createElement('button');b.type='button';b.className='c';b.textContent=t;if(k)b.dataset.k=k;if(title)b.title=title;b.onclick=fn;ch.appendChild(b);return b;}
-btn('Show all',0,()=>{for(const k in on)on[k]=1;sync();});
-btn('Hide all',0,()=>{for(const k in on)if(k!=='countries'&&k!=='provinces')on[k]=0;sync();});
-const routeBtn=btn('Hide routes',0,()=>{const v=anyRoute()?0:1;ROUTE_KEYS.forEach(k=>on[k]=v);sync();},'Show or hide all routes. To switch one kind of route, use the legend');
-const legBtn=btn('Legend',0,()=>{const leg=document.getElementById('leg');const vis=leg.style.display!=='none';leg.style.display=vis?'none':'block';legBtn.classList.toggle('on',!vis);},'Show or hide the legend');
-legBtn.classList.add('on');legBtn.id='legendBtn';
-[['Countries','countries'],['Provinces','provinces'],['LOC','loc'],['Ports','ports'],['Places','places']].forEach(([t,k])=>btn(t,k,()=>{on[k]=on[k]?0:1;sync();}));
-
-const legLine=(c,w,dash)=>'<svg viewBox="0 0 26 9" aria-hidden="true"><path d="M1 4.5H25" stroke="var(--'+c+')" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/></svg>';
-document.getElementById('leg').innerHTML='<span class="cap">Routes (tap to show or hide)</span>'+[
-  ['cpec',legLine('cpec',4.4,'9 5'),'CPEC'],
-  ['road',legLine('landroute',2.6,'6 3'),'Other main roads'],
-  ['rail',legLine('rail',1.3).replace('</svg>','<path d="M2 4.5H25" stroke="var(--rail)" stroke-width="6" stroke-dasharray="1.5 5"/></svg>'),'Railways'],
-  ['sea',legLine('sea-route',3.2,'7 5'),'Sea routes (illustrative)']
-].map(x=>'<button type="button" data-r="'+x[0]+'">'+x[1]+x[2]+'</button>').join('')
-+'<div><i style="background:var(--loc);height:4px;border:none"></i>Line of Control</div>'
-+'<div><i style="background:repeating-linear-gradient(135deg,var(--kashmir) 0 4px,var(--kashmir-line) 4px 5px)"></i>Kashmir (disputed polygon)</div>'
-+[['punjab','Punjab'],['sindh','Sindh'],['baloch','Balochistan'],['kpk','Khyber Pakhtunkhwa'],['gb','Gilgit-Baltistan']].map(x=>'<div class="bg"><i style="background:var(--'+x[0]+')"></i>'+x[1]+'</div>').join('')
-+'<div class="bg"><i style="background:var(--line);height:4px;border:none"></i>International outline</div>';
-document.querySelectorAll('#leg button').forEach(b=>b.onclick=()=>{on[b.dataset.r]=on[b.dataset.r]?0:1;sync();});
-
-document.getElementById('rp').onclick=()=>window.open('https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform','_blank','noopener');
-document.getElementById('resetView').onclick=()=>{touched=false;setView('region');};
-const cycle=['cpec','maritime','pakistan','eurasia','region'];
-let viewIndex=-1;
-document.getElementById('changeView').onclick=()=>{viewIndex=(viewIndex+1)%cycle.length;touched=true;setView(cycle[viewIndex]);};
+SITE.$('showAll').onclick = () => { for (const k in on) on[k] = 1; sync(); };
+SITE.$('hideAll').onclick = () => { for (const k in on) if (k !== 'countries' && k !== 'provinces') on[k] = 0; sync(); };
+routeBtn.onclick = () => { const v = anyRoute() ? 0 : 1; ROUTE_KEYS.forEach(k => on[k] = v); sync(); };
+SITE.$('resetView').onclick = () => { touched = false; setView('region'); };
+const cycle = ['cpec', 'maritime', 'pakistan', 'eurasia', 'region'];
+let viewIndex = -1;
+SITE.$('changeView').onclick = () => { viewIndex = (viewIndex + 1) % cycle.length; touched = true; setView(cycle[viewIndex]); };
+/* Opening or closing the panel keeps the middle of the picture in the middle of the free area. */
+let lastFree = freeRect();
+SITE.on('layout', () => {
+  const f = freeRect(), dx = (f[0] + f[2] - lastFree[0] - lastFree[2]) / 2, dy = (f[1] + f[3] - lastFree[1] - lastFree[3]) / 2; lastFree = f;
+  if (!dx && !dy) { placeLabels(); return; }
+  if (anim) { view.x += dx; view.y += dy; apply(); return; }
+  animateTo({x:view.x + dx, y:view.y + dy, k:view.k}, 250, touched);
+});
+SITE.on('fonts', () => { LB.forEach(l => l.w = 0); placeLabels(); });
+const COARSE = matchMedia('(pointer:coarse)').matches;
+show({t:'Strategic location', quiet:1, html:'<h3>Using this map</h3><ul>' + (COARSE ? '<li>Drag to move, pinch or double-tap to zoom</li><li>Tap a route, port or name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Click a route, port or name to read about it</li>') + '<li>Switch each kind of route on or off in Layers</li></ul>', foot:'Map data: Natural Earth; motorways and N-10 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'});
 
 setView('region');
 sync();
-</script>
-<script>
-(function(){
-  var btn=document.getElementById('navBtn'),drop=document.getElementById('navDrop');
-  if(!btn||!drop)return;
-  function setOpen(o){drop.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');btn.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu')}
-  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(drop.hidden)});
-  drop.addEventListener('click',function(e){if(e.target.closest('a'))setOpen(false)});
-  /* capture phase so it still fires even if the map handles the pointer event itself */
-  document.addEventListener('pointerdown',function(e){if(!drop.hidden&&!e.target.closest('#navMenu'))setOpen(false)},true);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!drop.hidden){setOpen(false);btn.focus()}});
-})();
 </script>
 </body>
 </html>
