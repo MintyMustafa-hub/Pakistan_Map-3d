@@ -8,8 +8,8 @@ Live site: https://pakistan3datlas.com/ (GitHub Pages, no build step)
 | `traderoutes.html` | The 2D Trade Routes map |
 | `data/traderoutes-geo.js` | Map shapes and route lines used by Trade Routes |
 | `assets/site.css`, `assets/site.js` | Shared header, side panel, notes, search, layers and theme menu for both pages |
-| `assets/themes.css` | The eight themes. Each one sets the page and map colours together |
-| `assets/fonts/` | Public Sans, Source Serif 4 and Noto Nastaliq Urdu (SIL Open Font License) |
+| `assets/themes.css` | The twelve themes. Each one sets the lettering, shapes, panel and map drawing style as well as the colours |
+| `assets/fonts/` | The lettering used by the themes, all under the SIL Open Font License. Browsers download only what the current theme needs |
 | `vendor/three.min.js` | Three.js r128 (MIT), the 3D library used by the atlas |
 | `tools/` | Script that rebuilds the Trade Routes data. Not needed to run the site |
 

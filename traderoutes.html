@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://pakistan3datlas.com/traderoutes.html">
 <link rel="icon" type="image/png" href="image/favicon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="Pakistan 3D Atlas: Trade Routes"><meta property="og:description" content="Interactive map of CPEC, roads, railways and sea routes linking Pakistan with its region."><meta property="og:url" content="https://pakistan3datlas.com/traderoutes.html"><meta property="og:image" content="https://pakistan3datlas.com/image/logo.png">
-<script>try{const t=localStorage.getItem('atlas-theme');document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'daylight')}catch(e){}</script>
+<script>try{const g=k=>localStorage.getItem(k),t=g('atlas-theme'),d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(d?g('atlas-Dark')||'night':g('atlas-Light')||'daylight')}catch(e){}</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="assets/themes.css"><link rel="stylesheet" href="assets/site.css">
 <meta name="description" content="Interactive 2D map of Pakistan’s strategic setting: CPEC, the Arabian Sea, the Strait of Hormuz, and neighbouring countries. For Pakistan Studies.">
@@ -26,7 +26,7 @@
 <button type="button" class="hb" id="searchBtn" aria-label="Find a place"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a place</span></button>
 <button type="button" class="hb" id="skinBtn" aria-label="Themes" aria-expanded="false" aria-controls="skins"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span>Themes</span></button>
 <button type="button" class="hb" id="navBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="pop" id="skins" hidden><h2>Themes</h2><p>Changes the page and both maps.</p><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
+<div class="pop" id="skins" hidden><h2>Themes</h2><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
 <div class="pop" id="navDrop" hidden><button type="button" id="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About and sources</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform" target="_blank" rel="noopener noreferrer" id="rp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>Report a mistake</a><a href="https://www.chailink.co/mintymustafa" id="navChai" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2M11 3.500v2"/></svg>Buy me a chai</a></div>
 </div>
 </header>
@@ -116,16 +116,21 @@ const NOTE_BY_COUNTRY = {
 };
 
 const NO_OUTLINE = new Set(['Pakistan', 'Siachen Glacier', 'Northern Cyprus', 'Bir Tawil']);   // Pakistan's edge comes from its provinces
-let outlines = '';
+let outlines = '', land = '';
 GEO.countries.forEach(c => {
   const note = NOTE_BY_COUNTRY[c.name] || '', d = c.polys.map(poly => poly.map(ringD).join('')).join(''), pk = c.name === 'Pakistan';
   el('path', {
     d, fill:'var(--' + c.tint + ')', stroke:'none', 'fill-rule':'evenodd',
     'data-note': note && !pk ? note : null, class: note && !pk ? 'hit' : null, 'pointer-events': pk ? 'none' : null
   }, gLand);
+  land += d;
   if (!NO_OUTLINE.has(c.name)) outlines += d;
 });
-el('path', {d:outlines, fill:'none', stroke:'var(--line)', 'stroke-width':'1', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke', opacity:'0.7'}, gBorders);
+el('path', {d:outlines, fill:'none', stroke:'var(--line)', style:'stroke-width:var(--bw)', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke', opacity:'0.7'}, gBorders);
+
+/* Water lines along the coast, for the themes that draw them: wide strokes under the land, so only the sea side shows. */
+const gCoast = el('g', {id:'gCoast', 'pointer-events':'none'}); viewport.insertBefore(gCoast, gLand);
+[['c3', 26], ['c2', 17], ['c1', 7]].forEach(([c, w]) => el('path', {d:land, fill:'none', stroke:'var(--' + c + ')', 'stroke-width':w, 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, gCoast));
 
 const PROV_NOTE = {sindh:'Sindh', balochistan:'Balochistan', punjab:'Punjab', kpk:'Khyber Pakhtunkhwa', gb:'Gilgit-Baltistan', ajk:'Kashmir', ict:'Islamabad'};
 const PROV_CLASS = {sindh:'sindh', balochistan:'baloch', punjab:'punjab', kpk:'kpk', gb:'gb', ajk:'ajk', ict:'ict'};
@@ -174,8 +179,8 @@ function route(group, keys, o) {
   line('transparent', 16);
 }
 const CPEC = {color:'var(--cpec)', casing:'var(--cpec-casing)', width:4.4, dash:'11 6', note:'CPEC'};
-route(gSeaR, ['sea_suez', 'sea_malacca'], {color:'var(--sea-route)', width:1.9, dash:'5 6', note:'Ocean links'});
-route(gSeaR, ['sea_gulf', 'sea_karachi', 'sea_qasim'], {color:'var(--sea-route)', width:3.2, dash:'8 6', note:'Maritime route'});
+route(gSeaR, ['sea_suez', 'sea_malacca'], {color:'var(--sea-route)', casing:'var(--sea-casing)', width:1.9, dash:'5 6', note:'Ocean links'});
+route(gSeaR, ['sea_gulf', 'sea_karachi', 'sea_qasim'], {color:'var(--sea-route)', casing:'var(--sea-casing)', width:3.2, dash:'8 6', note:'Maritime route'});
 route(gLandR, ['n5'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'N-5 highway'});
 route(gLandR, ['m1', 'm2', 'm3', 'm4', 'm5', 'm9'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Motorways'});
 route(gLandR, ['n10'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Makran Coastal Highway'});
@@ -804,7 +809,7 @@ SITE.index(GROUPS, i => { show({t:i.note}); goTo(i.note); });
 SITE.$('about').onclick = () => {
     SITE.$('navDrop').hidden = true;
     SITE.open('notes');
-    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies, made by Minty Mustafa.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
+    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
 };
 
 /* ---------- layers ---------- */
@@ -814,7 +819,7 @@ SITE.layers([
     {k:'cpec', label:'CPEC', line:SITE.line('var(--cpec)', 5, '10 4')},
     {k:'road', label:'Other main roads', line:SITE.line('var(--landroute)', 3, '6 3')},
     {k:'rail', label:'Railways', line:railSw},
-    {k:'sea', label:'Sea routes (illustrative)', line:SITE.line('var(--sea-route)', 3.5, '7 5')}
+    {k:'sea', label:'Sea routes (illustrative)', line:SITE.line('var(--sea-route)', 3.5, '7 5').replace('<path', '<rect width="28" height="18" rx="2" fill="var(--sea)"/><path')}
   ]],
   ['Names and borders', [
     {k:'countries', label:'Country names', line:SITE.line('var(--line)', 1.5)},
@@ -856,7 +861,7 @@ SITE.on('layout', () => {
   if (anim) { view.x += dx; view.y += dy; apply(); return; }
   animateTo({x:view.x + dx, y:view.y + dy, k:view.k}, 250, touched);
 });
-if (document.fonts) document.fonts.ready.then(() => { LB.forEach(l => l.w = 0); placeLabels(); });
+SITE.on('fonts', () => { LB.forEach(l => l.w = 0); placeLabels(); });
 const COARSE = matchMedia('(pointer:coarse)').matches;
 show({t:'Strategic location', quiet:1, html:'<h3>Using this map</h3><ul>' + (COARSE ? '<li>Drag to move, pinch or double-tap to zoom</li><li>Tap a route, port or name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Click a route, port or name to read about it</li>') + '<li>Switch each kind of route on or off in Layers</li></ul>', foot:'Map data: Natural Earth; motorways and N-10 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'});
 

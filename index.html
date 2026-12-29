@@ -4,7 +4,7 @@
 <meta name="description" content="Free interactive 3D map of Pakistan: mountains, rivers, glaciers, deserts, plateaus, forests, borders and the LOC. Made for Pakistan Studies students.">
 <meta name="keywords" content="3D map of Pakistan, Pakistan topography, Pakistan physical map, Pakistan Studies, rivers of Pakistan, mountains of Pakistan, glaciers, plateaus, deserts, Indus delta, Line of Control">
 <link rel="icon" type="image/png" href="image/favicon.png"><meta property="og:image" content="https://pakistan3datlas.com/image/logo.png">
-<script>try{const t=localStorage.getItem('atlas-theme');document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'daylight')}catch(e){}</script>
+<script>try{const g=k=>localStorage.getItem(k),t=g('atlas-theme'),d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(d?g('atlas-Dark')||'night':g('atlas-Light')||'daylight')}catch(e){}</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="assets/themes.css"><link rel="stylesheet" href="assets/site.css">
 <link rel="canonical" href="https://pakistan3datlas.com/">
@@ -22,7 +22,7 @@
 <button type="button" class="hb" id="searchBtn" aria-label="Find a place"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a place</span></button>
 <button type="button" class="hb" id="skinBtn" aria-label="Themes" aria-expanded="false" aria-controls="skins"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span>Themes</span></button>
 <button type="button" class="hb" id="navBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="pop" id="skins" hidden><h2>Themes</h2><p>Changes the page and both maps.</p><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
+<div class="pop" id="skins" hidden><h2>Themes</h2><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
 <div class="pop" id="navDrop" hidden><button type="button" id="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About and sources</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform" target="_blank" rel="noopener noreferrer" id="rp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>Report a mistake</a><a href="https://www.chailink.co/mintymustafa" id="navChai" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2M11 3.500v2"/></svg>Buy me a chai</a></div>
 </div>
 </header>
@@ -294,7 +294,7 @@ const PLT = PLI.map(p => p.slice(0, 4));
 const cv = document.getElementById('cv');
 const rd = (() => {
     try {
-        return new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+        return new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     }
     catch (e) {
         SITE.open('notes');
@@ -304,11 +304,12 @@ const rd = (() => {
 })();
 rd.setPixelRatio(Math.min(2, devicePixelRatio)); /* above 2 the eye sees no gain, and phones do more than twice the work */
 let revision = 0; /* goes up whenever something other than the camera changes the picture; see frame() */
-rd.setClearColor(0x0b1e2b);
+rd.setClearColor(0x000000, 0); /* the page's backdrop shows around the model */
 const sc = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(45, 1, 1, 2000);
 sc.fog = new THREE.Fog(0x0b1e2b, 420, 1000);
-sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, .55));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, .55);
+sc.add(hemi);
 const dl = new THREE.DirectionalLight(0xffffff, 1);
 dl.position.set(-80, 120, 60);
 sc.add(dl);
@@ -516,7 +517,32 @@ function paint() {
     outline();
     revision++;
 }
-sc.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+/* How the theme draws the ground: contour lines, sea depth lines, a one-degree grid, and how flat the colours are. */
+const DRAW = { flat: { value: 0 }, cop: { value: 0 }, cstep: { value: .5 }, rop: { value: 0 }, gop: { value: 0 }, contour: { value: new THREE.Color() }, ring: { value: new THREE.Color() }, grid: { value: new THREE.Color() } };
+const ground = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+ground.extensions = { derivatives: true };
+ground.onBeforeCompile = s => {
+    Object.assign(s.uniforms, DRAW);
+    s.vertexShader = 'varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+    s.fragmentShader = `varying vec3 vP;
+uniform float flat_, cop, cstep, rop, gop;
+uniform vec3 contour, ring, grid;
+float ln(float v, float w) { float f = fwidth(v); return (1. - smoothstep(w * f, (w + 1.) * f, abs(fract(v - .5) - .5))) * (1. - smoothstep(.25, .6, f)); }
+` + s.fragmentShader.replace('#include <fog_fragment>', `
+    float km = vP.y / ${HS.toFixed(3)};
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, vColor / ${ADMIN_K.toFixed(3)}, flat_);
+    if (km > .03) {
+        float h = km / cstep;
+        float major = ln(h / 5., 1.1);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, contour, cop * max(ln(h, .35) * .6, major));
+    } else if (km < -.05) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, ring, rop * ln(km / .06, .4) * smoothstep(-.47, -.2, km));
+    }
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, grid, gop * max(ln(vP.x / ${(K * CL).toFixed(4)} / 2., .3), ln(vP.z / ${K.toFixed(4)} / 2., .3)));
+    #include <fog_fragment>`);
+    s.uniforms.flat_ = DRAW.flat;
+};
+sc.add(new THREE.Mesh(geo, ground));
 /* The terrain sits on a solid base, like a museum relief model. */
 const baseMat = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide });
 {
@@ -953,7 +979,7 @@ BT.forEach(b => {
     x2.lineJoin = 'round';
     const row = (txt, py, f0, wt) => {
         let fs = f0;
-        const face = 'px "Public Sans", system-ui, sans-serif';
+        const face = 'px ' + SITE.css('lf').replace(/^var.*/, SITE.css('sans'));
         x2.font = wt + ' ' + fs + face;
         while (x2.measureText(txt).width > 980 && fs > 20) {
             fs -= 4;
@@ -1311,7 +1337,14 @@ SITE.index(GROUPS, l => {
 });
 function theme() {
     const bg = SITE.css('bg');
-    rd.setClearColor(bg);
+    ['flat', 'cop', 'cstep', 'rop', 'gop'].forEach(k => DRAW[k].value = +SITE.css(k));
+    ['contour', 'ring', 'grid'].forEach(k => DRAW[k].value.set(SITE.css(k)));
+    dl.color.set(SITE.css('sun'));
+    hemi.color.set(SITE.css('sky'));
+    G.cities.children.forEach(m => {
+        m.material.color.set(SITE.css('city'));
+        m.material.emissive.set(SITE.css('city')).multiplyScalar(.45);
+    });
     sc.fog.color.set(bg);
     applyThemeColours();
     const dark = SITE.dark();
@@ -1343,15 +1376,13 @@ const remeasure = () => {
     BORDER_IMAGES.forEach(b => b.redraw());
     revision++;
 };
-if (document.fonts) {
-    Promise.all(['550 20px "Public Sans"', '600 20px "Source Serif 4"', 'italic 600 20px "Source Serif 4"'].map(f => document.fonts.load(f))).then(remeasure, () => { });
-}
+SITE.on('fonts', remeasure);
 theme();
 /* About page, opened from the menu. */
 SITE.$('about').onclick = () => {
     SITE.$('navDrop').hidden = true;
     SITE.open('notes');
-    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies, made by Minty Mustafa.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
+    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
 };
 /* camera */
 let A = 0;
