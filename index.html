@@ -4,551 +4,38 @@
 <meta name="description" content="Free interactive 3D map of Pakistan: mountains, rivers, glaciers, deserts, plateaus, forests, borders and the LOC. Made for Pakistan Studies students.">
 <meta name="keywords" content="3D map of Pakistan, Pakistan topography, Pakistan physical map, Pakistan Studies, rivers of Pakistan, mountains of Pakistan, glaciers, plateaus, deserts, Indus delta, Line of Control">
 <link rel="icon" type="image/png" href="image/favicon.png"><meta property="og:image" content="https://pakistan3datlas.com/image/logo.png">
-<script>try{const t=localStorage.getItem('atlas-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('atlas-theme');document.documentElement.dataset.skin={light:'daylight',dark:'night'}[t]||t||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'daylight')}catch(e){}</script>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/themes.css"><link rel="stylesheet" href="assets/site.css">
 <link rel="canonical" href="https://pakistan3datlas.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Pakistan 3D Topography Map"><meta property="og:description" content="Explore Pakistan's mountains, rivers, glaciers, deserts, plateaus, forests and borders in an interactive 3D map for Pakistan Studies."><meta property="og:url" content="https://pakistan3datlas.com/">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="Pakistan 3D Topography Map"><meta name="twitter:description" content="Interactive 3D map of Pakistan for Pakistan Studies students.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pakistan 3D Topography Atlas","url":"https://pakistan3datlas.com/","description":"Interactive 3D map of Pakistan showing mountains, rivers, glaciers, deserts, plateaus, forests, neighbouring countries, borders and the Line of Control, for Pakistan Studies students.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true}</script>
-<style>
-:root {
-  --bg: #dbe7ee;
-  --pn: rgba(255,255,255,.93);
-  --tx: #1d2a2f;
-  --bd: #0e7c66;
-  --ac: #0e7c66;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top,0px);
-  padding-bottom: env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1e2b;
-    --pn: rgba(18,28,32,.93);
-    --tx: #e6eeee;
-    --bd: #34454a;
-    --ac: #3ec9a7;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0b1e2b;
-  --pn: rgba(18,28,32,.93);
-  --tx: #e6eeee;
-  --bd: #34454a;
-  --ac: #3ec9a7;
-}
-html,body {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: var(--bg);
-  color: var(--tx);
-  font: 13px system-ui,sans-serif;
-}
-#cv {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  display: block;
-}
-#lab {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.l {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: nowrap;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 0 3px #000,0 0 3px #000,0 0 5px #000;
-  display: none;
-}
-.l.big {
-  font-size: 15px;
-  letter-spacing: 2px;
-  font-weight: 700;
-}
-.l.big {
-  text-shadow: 0 0 3px #000,0 0 4px #000,0 0 6px #000;
-}
-.l.sea {
-  color: #9fd8ff;
-  font-style: italic;
-  letter-spacing: 3px;
-  font-size: 13px;
-}
-.ui {
-  position: fixed;
-  left: calc(8px + env(safe-area-inset-left,0px));
-  right: calc(8px + env(safe-area-inset-right,0px));
-  background: var(--pn);
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  padding: 7px 10px;
-}
-#top {
-  top: calc(62px + env(safe-area-inset-top,0px));
-  font-weight: 700;
-}
-#top small {
-  font-weight: 400;
-  opacity: .75;
-  display: block;
-}
-.ht {
-  display: none;
-}
-@media (pointer:coarse) {
-  .hm {
-    display: none;
-  }
-  .ht {
-    display: inline;
-  }
-}
-#quick {
-  position: fixed;
-  left: calc(8px + env(safe-area-inset-left,0px));
-  right: calc(8px + env(safe-area-inset-right,0px));
-  top: calc(8px + env(safe-area-inset-top,0px));
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  z-index: 4;
-}
-#quick .c {
-  padding: 5px 10px;
-  background: var(--pn);
-  white-space: nowrap;
-}
-#infow {
-  bottom: calc(58px + env(safe-area-inset-bottom,0px));
-  line-height: 1.35;
-  height: auto;
-  min-height: 0;
-  max-height: min(32dvh,260px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-#infow .hd {
-  flex: 0 0 auto;
-}
-#info {
-  flex: 0 1 auto;
-  height: auto;
-  min-height: 0;
-  max-height: calc(32dvh - 52px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  pointer-events: auto;
-  position: relative;
-}
-.hd {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.tg {
-  border: 1px solid var(--bd);
-  background: transparent;
-  color: var(--tx);
-  border-radius: 12px;
-  padding: 3px 10px;
-  font: inherit;
-  font-weight: 400;
-}
-#bar {
-  position: fixed;
-  left: calc(8px + env(safe-area-inset-left,0px));
-  right: calc(8px + env(safe-area-inset-right,0px));
-  bottom: calc(8px + env(safe-area-inset-bottom,0px));
-  display: flex;
-  gap: 6px;
-  align-items: stretch;
-  z-index: 2;
-}
-#bar #chips {
-  position: static;
-  flex: 1;
-  min-width: 0;
-}
-.lb {
-  display: none;
-}
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-#top.col {
-  right: auto;
-  width: auto;
-}
-#top.col .ttl,#top.col small {
-  display: none;
-}
-#infow.col {
-  left: auto;
-  width: auto;
-}
-#infow.col #info,#infow.col .hd b {
-  display: none;
-}
-#chips {
-  bottom: calc(8px + env(safe-area-inset-bottom,0px));
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 6px;
-}
-.c {
-  flex: none;
-  border: 1px solid var(--bd);
-  background: transparent;
-  color: var(--tx);
-  border-radius: 16px;
-  padding: 6px 11px;
-  font: inherit;
-}
-.c.on {
-  background: var(--ac);
-  color: #fff;
-  border-color: var(--ac);
-}
-.c.mix {
-  border-color: var(--ac);
-  color: var(--ac);
-  box-shadow: inset 0 0 0 1px var(--ac);
-}
-#leg {
-  top: calc(165px + env(safe-area-inset-top,0px));
-  display: block;
-  font-size: 10px;
-  line-height: 1.5;
-  padding: 5px 8px;
-}
-#leg div {
-  display: inline-block;
-  margin-right: 9px;
-  white-space: nowrap;
-}
-body.tc #leg {
-  top: calc(140px + env(safe-area-inset-top,0px));
-}
-#leg i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid #000;
-  margin-right: 6px;
-  vertical-align: -2px;
-}
-#info table {
-  border-collapse: collapse;
-  margin: 6px 0;
-}
-#info td {
-  padding: 2px 14px 2px 0;
-  vertical-align: top;
-}
-#info td:first-child {
-  opacity: .7;
-  white-space: nowrap;
-}
-#info ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
-}
-@media (min-width:820px) {
-  #top {
-    top: calc(8px + env(safe-area-inset-top,0px));
-    right: auto;
-    width: 390px;
-  }
-  #infow {
-    left: auto;
-    right: 8px;
-    bottom: auto;
-    top: calc(58px + env(safe-area-inset-top,0px));
-    width: 250px;
-    font-size: 12px;
-  }
-  #infow {
-    height: auto;
-    min-height: 0;
-    max-height: min(62vh,560px);
-  }
-  #info {
-    height: auto;
-    max-height: calc(62vh - 52px);
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-  }
-  #leg {
-    right: auto;
-    left: 8px;
-    top: auto;
-    bottom: calc(66px + env(safe-area-inset-bottom,0px));
-    font-size: 11px;
-    line-height: 1.55;
-    padding: 7px 10px;
-  }
-  #leg div {
-    display: block;
-    margin: 0;
-  }
-  body.tc #leg {
-    top: auto;
-  }
-  #top.col,#infow.col {
-    width: auto;
-  }
-  .lb {
-    display: inline;
-  }
-}
-@media (max-height:520px) and (orientation:landscape) {
-  #top {
-    top: calc(8px + env(safe-area-inset-top,0px));
-    right: auto;
-    width: auto;
-    max-width: 46vw;
-  }
-  #quick {
-    left: auto;
-    right: calc(8px + env(safe-area-inset-right,0px));
-    top: calc(8px + env(safe-area-inset-top,0px));
-    max-width: 48vw;
-    justify-content: flex-end;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    padding: 0;
-  }
-  #top small {
-    padding-right: 4px;
-  }
-  #top small {
-    display: none;
-  }
-  #infow {
-    left: auto;
-    right: calc(8px + env(safe-area-inset-right,0px));
-    bottom: auto;
-    top: calc(58px + env(safe-area-inset-top,0px));
-    width: 220px;
-    font-size: 11px;
-  }
-  #infow {
-    height: auto;
-    min-height: 0;
-    max-height: min(58vh,300px);
-  }
-  #info {
-    height: auto;
-    max-height: calc(58vh - 52px);
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-  }
-  #leg {
-    right: auto;
-    left: calc(8px + env(safe-area-inset-left,0px));
-    top: calc(112px + env(safe-area-inset-top,0px));
-    bottom: auto;
-    width: auto;
-    font-size: 10px;
-    line-height: 1.4;
-    padding: 5px 8px;
-  }
-  #leg div {
-    display: block;
-    margin: 0;
-  }
-  body.tc #leg {
-    top: calc(80px + env(safe-area-inset-top,0px));
-  }
-  #chips {
-    padding: 3px 6px;
-  }
-  .c {
-    padding: 4px 10px;
-  }
-  #quick .c {
-    padding: 4px 8px;
-  }
-}
-/* Line samples in the legend: centred on the text, with a light edge so the black border line shows on the dark panel. */
-#leg i[style*="height:4px"] {
-  vertical-align: 3px;
-  box-shadow: 0 0 0 1px rgba(160,175,180,.7);
-}
-button:focus-visible,a:focus-visible {
-  outline: 2px solid var(--ac);
-  outline-offset: 2px;
-}
-/* Legend placement refinement: keep it high and clear of Help/instructions on phones. */
-@media (orientation: portrait) and (max-width: 819px) {
-  #leg {
-    top: calc(125px + env(safe-area-inset-top,0px));
-    bottom: auto;
-  }
-  body.tc #leg {
-    top: calc(100px + env(safe-area-inset-top,0px));
-    bottom: auto;
-  }
-  /* Portrait, instructions panel open: anchor it a fixed 12px above the legend so the gap to the legend stays constant and the panel sits midway between the top buttons and the legend. Collapsed state (#top.col) keeps its original position. */
-  #top:not(.col) {
-    top: auto;
-    bottom: calc(100% - (125px + env(safe-area-inset-top,0px)) + 12px);
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  /* Restore the original landscape legend height from the first HTML version. */
-  #leg, body.tc #leg {
-    top: calc(54px + env(safe-area-inset-top,0px));
-    bottom: auto;
-  }
-  /* Landscape only: compact legend rows so the last entries (Rivers) clear the bottom button bar. */
-  #leg {
-    font-size: 9px;
-    line-height: 1.1;
-    padding: 3px 7px;
-  }
-  #leg i {
-    width: 8px;
-    height: 8px;
-    margin-right: 5px;
-    vertical-align: -1px;
-  }
-  #leg i[style*="height:4px"] {
-    height: 3px !important;
-    vertical-align: 1px;
-  }
-}
-/* Desktop fix: move the button bar to the top-right so it no longer covers the instructions panel (top-left). */
-@media (min-width:820px) {
-  #quick {
-    left: auto;
-    right: calc(8px + env(safe-area-inset-right,0px));
-    width: max-content;
-    max-width: calc(100vw - 420px);
-    justify-content: flex-end;
-  }
-}
-/* Mid-width desktop windows (820-1000px): hide button text labels so the bar stays on one row and clears the Notes panel. */
-@media (min-width:820px) and (max-width:1000px) {
-  #quick .lb {
-    display: none;
-  }
-}
-/* Hamburger menu (added): sits at the end of the top-right button bar, reuses the .c chip look. */
-#navMenu {
-  position: relative;
-  margin-left: auto;
-  flex: none;
-}
-#navBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 34px;
-  padding: 5px 10px;
-  background: var(--pn);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-#navBtn svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  fill: none;
-  pointer-events: none;
-}
-#navDrop {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 170px;
-  background: var(--pn);
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  padding: 4px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.25);
-  z-index: 10;
-}
-#navDrop[hidden] {
-  display: none;
-}
-#navDrop a {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 8px;
-  color: var(--tx);
-  text-decoration: none;
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  min-height: 20px;
-}
-#navDrop a:hover,#navDrop a:focus-visible {
-  background: var(--ac);
-  color: #fff;
-  outline: none;
-}
-#navDrop a.chai {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  border-top: 1px solid var(--bd);
-  border-radius: 0 0 8px 8px;
-  padding-top: 11px;
-}
-#navDrop a.chai svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-  pointer-events: none;
-}
-
-</style></head><body>
+</head><body>
 <canvas id="cv"></canvas>
 <section class="sr"><h1>Pakistan 3D Topography Map</h1><p>An interactive 3D map of Pakistan for Pakistan Studies students. Rotate, zoom and pan the terrain, and switch layers on or off: mountains and peaks such as K2 and Nanga Parbat, rivers of the Indus system including the Jhelum, Chenab, Ravi, Sutlej and Kabul, the Indus Delta, glaciers such as Siachen and Baltoro, deserts such as Thar, Cholistan and Kharan, plateaus such as the Balochistan, Potohar and Deosai plateaus, forests, provinces and major cities. The map also shows neighbouring Afghanistan, Iran, China and India with border lengths, the Durand Line, the Line of Control, and the Arabian Sea coastline. Tap any label for notes. Boundaries and heights are approximate and intended as a study aid.</p></section><div id="lab"></div>
-<div class="ui" id="top"><div class="hd"><span class="ttl">Pakistan 3D Topography Atlas</span><button class="tg" id="tb">Hide</button></div><small><span class="hm">Scroll, pinch or + / −: zoom · Drag, Ctrl + move or Ctrl + scroll: pan · Add Shift to rotate</span><span class="ht">Drag: rotate · Two fingers: pan · Pinch: zoom</span> · Tap a label for notes · Zoom in for more labels</small></div><div id="quick"><button class="c" id="rp" title="Report a mistake"><span>⚑ Report</span><span class="lb"> a mistake</span></button><button class="c" id="resetView">Reset view</button><button class="c" id="changeView">Change view</button><button class="c" id="tm"></button><div id="navMenu"><button type="button" class="c" id="navBtn" aria-label="Open navigation menu" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="navDrop" hidden><a href="traderoutes.html" id="navTrade">Visit Trade Routes</a><a href="https://www.chailink.co/mintymustafa" id="navChai" class="chai" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v2M11 3.5v2"/></svg>Buy me a chai</a></div></div></div>
-<div class="ui" id="infow"><div class="hd"><b>Notes</b><button class="tg" id="ib">Hide</button></div><div id="info"><b>Pakistan Studies map.</b> Heights are exaggerated; boundaries and features are approximate (study aid, not a survey map).</div></div>
-<div id="bar"><div class="ui" id="chips"></div></div><div class="ui" id="leg"></div>
+<header id="hdr">
+<a class="brand" href="./" aria-label="Pakistan 3D Atlas, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.9 17.2L14.4 19.4L15.4 19.8L15.3 20.9L16.2 21.3L16.9 23.7L16.5 24.1L13.3 24.0L13.3 24.5L11.5 24.8L10.7 23.2L10.0 22.9L10.1 22.4L9.8 21.8L9.5 21.7L9.8 22.0L7.0 22.4L5.4 22.0L2.4 22.6L2.5 20.3L4.6 19.6L4.8 18.7L4.0 18.5L4.0 16.8L2.4 16.0L1.0 13.9L3.6 14.6L9.4 13.8L9.6 12.0L10.3 11.3L11.4 11.3L11.7 11.1L11.4 10.8L12.3 10.3L13.4 10.7L14.0 10.1L13.9 9.3L14.6 8.5L14.3 8.2L15.6 7.6L14.9 6.4L16.8 6.3L16.6 5.4L17.7 3.8L17.0 2.7L18.6 1.5L23.2 1.0L24.3 1.6L24.5 2.8L26.6 3.7L29.6 2.7L31.0 3.5L30.7 5.1L29.9 5.6L29.7 6.4L29.0 6.5L29.0 7.5L29.8 7.7L30.1 8.7L29.8 9.1L29.0 9.5L28.7 8.8L28.0 9.2L28.1 8.7L26.5 8.6L25.7 7.8L24.2 8.4L24.2 9.1L22.2 10.4L22.4 11.7L20.3 13.7L19.7 15.3L18.8 15.9L18.0 17.3L16.2 17.8z"/></svg><span>Pakistan 3D Atlas</span></a>
+<nav class="pages" aria-label="Maps"><a href="#" id="navHome" aria-current="page">Relief map</a><a href="traderoutes.html" id="navTrade">Trade routes</a></nav>
+<div class="sp"></div>
+<div class="right">
+<button type="button" class="hb" id="searchBtn" aria-label="Find a place"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a place</span></button>
+<button type="button" class="hb" id="skinBtn" aria-label="Themes" aria-expanded="false" aria-controls="skins"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span>Themes</span></button>
+<button type="button" class="hb" id="navBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="pop" id="skins" hidden><h2>Themes</h2><p>Changes the page and both maps.</p><div id="skinGrid"></div><button type="button" class="b" id="skinAuto">Match my device</button></div>
+<div class="pop" id="navDrop" hidden><button type="button" id="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About and sources</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform" target="_blank" rel="noopener noreferrer" id="rp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>Report a mistake</a><a href="https://www.chailink.co/mintymustafa" id="navChai" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2M11 3.500v2"/></svg>Buy me a chai</a></div>
+</div>
+</header>
+<aside id="panel" aria-label="Map guide">
+<button type="button" id="hidePanel" aria-label="Hide panel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="tabs" role="tablist"><button type="button" role="tab" data-t="explore" aria-controls="t-explore"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Explore</button><button type="button" role="tab" data-t="notes" aria-controls="t-notes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Notes</button><button type="button" role="tab" data-t="layers" aria-controls="t-layers"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Layers</button><button type="button" role="tab" data-t="quiz" aria-controls="t-quiz"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>Quiz</button></div>
+<section class="pane" id="t-explore" role="tabpanel" hidden><input id="find" type="search" autocomplete="off" placeholder="City, river, peak, province" aria-label="Find a place"><ul id="hits" hidden></ul><div id="groups"></div></section>
+<section class="pane" id="t-notes" role="tabpanel" aria-live="polite"></section>
+<section class="pane lay" id="t-layers" role="tabpanel" hidden><div class="acts"><button type="button" class="b" id="showAll">Show all</button><button type="button" class="b" id="hideAll">Hide all</button></div><div id="rows"></div></section>
+<section class="pane quiz" id="t-quiz" role="tabpanel" hidden></section></aside>
+<div id="mapctl"><button type="button" id="resetView">Reset view</button><button type="button" id="changeView">Change view</button></div>
+<div id="pin" hidden><svg viewBox="0 0 34 44"><path d="M17 42C17 42 32 26 32 16A15 15 0 0 0 2 16C2 26 17 42 17 42Z"/><circle cx="17" cy="16" r="5.5"/></svg></div>
+<script src="assets/site.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>
 const LON0 = 60;
@@ -810,7 +297,8 @@ const rd = (() => {
         return new THREE.WebGLRenderer({ canvas: cv, antialias: true });
     }
     catch (e) {
-        document.getElementById('info').innerHTML = '<b>The 3D map could not start.</b> This browser or device has 3D graphics (WebGL) switched off. Try an up-to-date Chrome, Edge, Firefox or Safari, or open the <a href="traderoutes.html">Trade Routes map</a>, which does not need it.';
+        SITE.open('notes');
+        SITE.note({ title: 'The 3D map could not start', html: '<p>This browser or device has 3D graphics (WebGL) switched off. Try an up-to-date Chrome, Edge, Firefox or Safari, or open the <a href="traderoutes.html">Trade routes map</a>, which does not need it.</p>' });
         throw e;
     }
 })();
@@ -868,27 +356,16 @@ const BC = [[0.553, 0.706, 0.784], [0.933, 0.949, 0.957], [0.31, 0.42, 0.322], [
    BC[11] = Pakistan base, BC[12..16] = India, Afghanistan, Iran, China, Central Asia. REGION_COLORS ids: 1 Sindh, 2 Balochistan, 3 Punjab, 4 KPK, 5 GB, 6 AJK, 7 ICT, 8 Kashmir.
    ADMIN_K cancels the scene lighting (hemisphere .55 + directional 1 = about 1.32x on flat ground, which pushes pale colours to white), so flat ground renders as the hex values below. */
 const ADMIN_K = 0.76;
-const ADMIN = {
-    light: { base: '#e4d7b0', nb: ['#e6d3c2', '#ddd6c6', '#e3d5c4', '#d5dbe3', '#d5ddd4'], prov: ['#c5d7a4', '#e0d0b4', '#f3e2b0', '#c9e4d6', '#d5dbe6', '#e6d3c0', '#efe0c2', '#e4d0c8'] },
-    dark: { base: '#3d5340', nb: ['#8b7a6a', '#7c8370', '#8b7a6a', '#647f9b', '#678a7b'], /* atlas dark values (#3a332c #33362e #3a332c #2c3844 #2a3832) lifted +28% lightness, same hue/saturation: lighter than the dark provinces (36-41%) so Pakistan reads as the darker, more saturated land */ prov: ['#5f7348', '#6d624c', '#7d7348', '#4e6d5e', '#5d6774', '#6a5e50', '#8a7b58', '#4a3b40'] }
-};
 const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-function applyAdminTheme() {
-    const t = ADMIN[isD() ? 'dark' : 'light'];
-    BC[11] = hexRGB(t.base);
-    t.nb.forEach((h, k) => {
-        BC[12 + k] = hexRGB(h);
-    });
-    t.prov.forEach((h, k) => {
-        REGION_COLORS[k + 1] = hexRGB(h);
-    });
+/* Every map colour comes from the theme (assets/themes.css), so the terrain, the layer key and the Trade routes map always agree. */
+function applyThemeColours() {
+    const c = n => hexRGB(SITE.css(n));
+    BC[0] = c('sea');
+    [1, 2, 3, 4, 5, 7, 9, 10].forEach(k => BC[k] = c('r' + k));
+    BC[11] = c('pk');
+    ['india', 'afg', 'iran', 'china', 'casia'].forEach((n, k) => BC[12 + k] = c(n));
+    ['sindh', 'baloch', 'punjab', 'kpk', 'gb', 'ajk', 'ict', 'kashmir'].forEach((n, k) => REGION_COLORS[k + 1] = c(n));
 }
-const BN = ['Sea', 'Glaciers & snow', 'Forest', 'Mangrove & wetland', 'Desert', 'Plateau', '', 'Mountains & hills', '', 'Irrigated plains', 'Dry plains', 'Land (colours off)'];
-function buildLeg() {
-    document.getElementById('leg').innerHTML = BN.map((n, i) => !n ? '' : '<div><i style="background:rgb(' + BC[i].map(v => v * 255 | 0) + ')"></i>' + n + '</div>').join('');
-    document.getElementById('leg').insertAdjacentHTML('beforeend', '<div><i style="background:#14181c;height:4px;border:none"></i>International</div><div><i style="background:#3a3530;height:4px;border:none"></i>Province & region (always visible)</div><div><i style="background:#a33a3a;height:4px;border:none"></i>Line of Control</div><div><i style="background:' + RIVER_HEX + ';height:4px;border:none"></i>Rivers</div>');
-}
-buildLeg();
 const BID = new Uint8Array(N);
 let OL = null;
 function bid(i) {
@@ -996,7 +473,7 @@ function outline() {
             }
         }
     }
-    OL = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)), new THREE.LineBasicMaterial({ color: 0x2e2e2e, transparent: true, opacity: .8 }));
+    OL = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)), new THREE.LineBasicMaterial({ color: SITE.css('line-soft'), transparent: true, opacity: .55 }));
     OG.add(OL);
 }
 function paint() {
@@ -1008,28 +485,27 @@ function paint() {
         const ix = i % (NX + 1);
         const lo = LON0 + ix / NX * (LON1 - LON0);
         const la = LAT1 - ((i / (NX + 1)) | 0) / NZ * (LAT1 - LAT0);
-        const nz = Math.sin(lo * 31 + la * 17) * Math.sin(lo * 13 - la * 29);
-        let f = 1 + nz * .04;
+        let f = 1; /* a little height shading per land type; the even speckle that used to be here read as dots up close */
         if (b == 0) {
-            f = 1 + Math.max(-.5, e) * .4 + nz * .02;
+            f = 1 + Math.max(-.5, e) * .25;
         }
         else if (b == 7) {
-            f = 1.08 - (Math.min(e, 6) - 1.3) * .05 + nz * .05;
+            f = 1.08 - (Math.min(e, 6) - 1.3) * .05;
         }
         else if (b == 5) {
-            f = 1 + (Math.min(e, 5) - 2) * .025 + nz * .04;
+            f = 1 + (Math.min(e, 5) - 2) * .025;
         }
         else if (b == 4) {
-            f = 1 + nz * .08;
+            f = 1;
         }
         else if (b == 2) {
-            f = 1 + nz * .07;
+            f = 1;
         }
         else if (b >= 12) {
-            f = 1 - Math.min(e, 5) * .02 + nz * .025;
+            f = 1 - Math.min(e, 5) * .02;
         }
         const paletteIndex = (on.relief || b == 0 || b > 11) ? b : 11;
-        let col = BC[paletteIndex].map(v => Math.min(1, v * f * (paletteIndex >= 11 ? ADMIN_K : 1))); /* Province colours replace only the plain-land fallback. When relief colours are enabled, biome/terrain colours remain on top and are never overwritten by administrative colours. */
+        let col = BC[paletteIndex].map(v => Math.min(1, v * f * ADMIN_K)); /* Province colours replace only the plain-land fallback. When relief colours are enabled, biome/terrain colours remain on top and are never overwritten by administrative colours. */
         if ((!on.relief || paletteIndex === 11) && ins[i] && REGION[i] && REGION_COLORS[REGION[i]]) {
             const rc = REGION_COLORS[REGION[i]];
             col = rc.map(v => Math.min(1, v * f * ADMIN_K));
@@ -1041,6 +517,40 @@ function paint() {
     revision++;
 }
 sc.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+/* The terrain sits on a solid base, like a museum relief model. */
+const baseMat = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide });
+{
+    const W = NX + 1;
+    const rim = [];
+    for (let x = 0; x < NX; x++) rim.push(x);
+    for (let y = 0; y < NZ; y++) rim.push(y * W + NX);
+    for (let x = NX; x > 0; x--) rim.push(NZ * W + x);
+    for (let y = NZ; y >= 0; y--) rim.push(y * W);
+    const p = [];
+    const ix = [];
+    rim.forEach((i, k) => {
+        p.push(ps.getX(i), ps.getY(i), ps.getZ(i), ps.getX(i), -4.5, ps.getZ(i));
+        if (k) {
+            const j = 2 * k;
+            ix.push(j - 2, j - 1, j, j, j - 1, j + 1);
+        }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setIndex(ix);
+    sc.add(new THREE.Mesh(g, baseMat));
+}
+/* Borders and rivers get thinner on the map as you zoom in, so they stay fine lines instead of growing into bands.
+   Each vertex knows its distance from the centre line (attribute `off`); the centre line itself never moves. */
+const LINE_W = { value: 1 };
+function thin(material) {
+    material.onBeforeCompile = s => {
+        s.uniforms.lineW = LINE_W;
+        s.vertexShader = 'attribute vec3 off;\nuniform float lineW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed -= off * (1. - lineW);');
+    };
+    return material;
+}
+const setOff = (g, a) => g.setAttribute('off', new THREE.Float32BufferAttribute(a, 3));
 /* overlays */
 const G = {};
 for (const k in on) {
@@ -1076,26 +586,36 @@ const vis = (a, b) => {
     const y = TG[b];
     return (x || y) ? !!((x && on[x]) || (y && on[y])) : true;
 };
+const riverEdge = thin(new THREE.LineBasicMaterial({ transparent: true, opacity: .6 }));
+const riverMat = thin(new THREE.MeshBasicMaterial());
 function edge(v, r, g) {
-    const m = new THREE.LineBasicMaterial({ color: 0x0a2f55 });
+    const m = riverEdge;
     for (const s of [-1, 1]) {
+        const o3 = [];
         const a = v.map((p, i) => {
             const q = v[Math.min(i + 1, v.length - 1)];
             const o = v[Math.max(i - 1, 0)];
             const tx = q.x - o.x;
             const tz = q.z - o.z;
             const l = Math.hypot(tx, tz) || 1;
+            o3.push(-tz / l * r * s, r * .3, tx / l * r * s);
             return new V(p.x - tz / l * r * s, p.y + r * .3, p.z + tx / l * r * s);
         });
-        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(a), m));
+        const lg = new THREE.BufferGeometry().setFromPoints(a);
+        setOff(lg, o3);
+        g.add(new THREE.Line(lg, m));
     }
 }
 function tube(p, col, r, g, dash) {
     const isR = col === RIVER_COL;
     const w = isR ? r * RIVER_W : r;
     const v = drape(p, w + .4);
-    const m = new THREE.MeshBasicMaterial({ color: col });
-    const add = a => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a), a.length * 2, w, 5), m));
+    const m = isR ? riverMat : new THREE.MeshBasicMaterial({ color: col });
+    const add = a => {
+        const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a), a.length * 2, w, 5);
+        setOff(t, Array.from(t.attributes.normal.array, n => n * w));
+        g.add(new THREE.Mesh(t, m));
+    };
     if (dash) {
         for (let i = 0; i + 3 < v.length; i += 6) {
             add(v.slice(i, i + 4));
@@ -1128,7 +648,7 @@ function L(cat, t, lo, la, tier, info, cls, dy) {
         return;
     }
     const el = document.createElement('div');
-    el.className = 'l ' + (cls || '');
+    el.className = 'l c-' + cat + ' ' + (cls || '');
     el.textContent = t;
     lab.appendChild(el);
     const hierarchy = labelHierarchy(cat, t, tier, cls);
@@ -1204,6 +724,7 @@ function ribbon(p, color, halfW, g, lift, dash) {
     }
     const v = drape(p, lift);
     const pos = [];
+    const side = [];
     const idx = [];
     if (!dash) {
         /* Solid lines: one continuous strip whose sides follow the average direction around each point, so tight bends in the
@@ -1229,6 +750,7 @@ function ribbon(p, color, halfW, g, lift, dash) {
             }
             const c = v[i];
             pos.push(c.x + px * halfW, c.y, c.z + pz * halfW, c.x - px * halfW, c.y, c.z - pz * halfW);
+            side.push(px * halfW, 0, pz * halfW, -px * halfW, 0, -pz * halfW);
             if (i) {
                 const j = 2 * i;
                 idx.push(j - 2, j, j - 1, j - 1, j, j + 1);
@@ -1246,6 +768,7 @@ function ribbon(p, color, halfW, g, lift, dash) {
         const nz = dx / L * halfW;
         const i = pos.length / 3;
         pos.push(a.x + nx, a.y, a.z + nz, a.x - nx, a.y, a.z - nz, b.x + nx, b.y, b.z + nz, b.x - nx, b.y, b.z - nz);
+        side.push(nx, 0, nz, -nx, 0, -nz, nx, 0, nz, -nx, 0, -nz);
         idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
     };
     for (let i = 0; dash && i < v.length - 1; i++) {
@@ -1259,25 +782,30 @@ function ribbon(p, color, halfW, g, lift, dash) {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    setOff(geo, side);
     geo.setIndex(idx);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, depthTest: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const mesh = new THREE.Mesh(geo, color);
     mesh.frustumCulled = false;
-    mesh.renderOrder = 4;
+    mesh.renderOrder = color === INK.halo ? 3 : color === INK.loc ? 5 : 4;
     g.add(mesh);
 }
+/* One material per kind of line, recoloured when the theme changes. */
+const INK = {};
+['halo', 'other', 'prov', 'intl', 'loc'].forEach(k => INK[k] = thin(new THREE.MeshBasicMaterial({ transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+INK.halo.opacity = .7;
 function stroke(lines, color, halfW, g, lift, dash) {
-    const halo = 0xf6f3ea;
+    const halo = INK.halo;
     lines.forEach(p => {
-        ribbon(p, halo, halfW + .2, g, lift - .05, dash);
+        ribbon(p, halo, halfW + .14, g, lift - .05, dash);
         ribbon(p, color, halfW, g, lift, dash);
     });
 }
-stroke([].concat(BND.other), 0x2a3136, .16, BL, .28, false);
-stroke(BND.prov.sindh, 0x3a3530, .42, BL, .40, false);
-stroke(BND.prov.balochistan, 0x3a3530, .42, BL, .42, false);
-stroke(BND.prov.kpk, 0x3a3530, .42, BL, .44, false);
-stroke(BND.prov.punjab, 0x3a3530, .42, BL, .46, false);
-stroke(BND.prov.gb, 0x3a3530, .42, BL, .48, false);
+stroke([].concat(BND.other), INK.other, .13, BL, .28, false);
+stroke(BND.prov.sindh, INK.prov, .2, BL, .40, false);
+stroke(BND.prov.balochistan, INK.prov, .2, BL, .42, false);
+stroke(BND.prov.kpk, INK.prov, .2, BL, .44, false);
+stroke(BND.prov.punjab, INK.prov, .2, BL, .46, false);
+stroke(BND.prov.gb, INK.prov, .2, BL, .48, false);
 /* Treat Kashmir as one region: omit solid boundary segments that coincide with the LOC. */
 function withoutLocEdges(lines, tol = .16) {
     const out = [];
@@ -1322,13 +850,13 @@ function withoutLocEdges(lines, tol = .16) {
     }
     return out;
 }
-stroke(withoutLocEdges(BND.prov.ajk, .42), 0x3a3530, .42, BL, .50, false);
+stroke(withoutLocEdges(BND.prov.ajk, .42), INK.prov, .2, BL, .50, false);
 G.ict = new THREE.Group();
 sc.add(G.ict);
-stroke(BND.prov.ict, 0x3a3530, .42, BL, .52, false);
-stroke([].concat(BND.iran, BND.afg, BND.china, withoutLocEdges(BND.india, .42), BND.coast), 0x101418, .42, BL, .64, false);
-stroke(withoutLocEdges([IOK], .42), 0x101418, .42, BL, .66, false);
-stroke(BND.loc, 0xa33a3a, .32, G.loc, .9, true);
+stroke(BND.prov.ict, INK.prov, .2, BL, .52, false);
+stroke([].concat(BND.iran, BND.afg, BND.china, withoutLocEdges(BND.india, .42), BND.coast), INK.intl, .32, BL, .64, false);
+stroke(withoutLocEdges([IOK], .42), INK.intl, .32, BL, .66, false);
+stroke(BND.loc, INK.loc, .32, G.loc, .9, true);
 const BT = [['Durand Line (Afghanistan)', '2,640 km', BND.afg[0]], ['Pakistan–Iran border', '959 km', BND.iran[0], .805, 34], ['Pakistan–China border', '523 km', BND.china[0]], ['Pakistan–India border', '3,323 km incl. LOC', BND.india[0], .34, 46, 0], ['Arabian Sea coastline', '1,046 km', BND.coast[0]]];
 /* LOC is drawn from BND.loc above */
 /* mountains */
@@ -1423,21 +951,26 @@ BT.forEach(b => {
     x2.textAlign = 'center';
     x2.textBaseline = 'middle';
     x2.lineJoin = 'round';
-    const row = (txt, py, f0) => {
+    const row = (txt, py, f0, wt) => {
         let fs = f0;
-        x2.font = 'bold ' + fs + 'px sans-serif';
+        const face = 'px "Public Sans", system-ui, sans-serif';
+        x2.font = wt + ' ' + fs + face;
         while (x2.measureText(txt).width > 980 && fs > 20) {
             fs -= 4;
-            x2.font = 'bold ' + fs + 'px sans-serif';
+            x2.font = wt + ' ' + fs + face;
         }
         x2.lineWidth = fs / 5;
-        x2.strokeStyle = '#fff';
+        x2.strokeStyle = SITE.css('halo');
         x2.strokeText(txt, 512, py);
-        x2.fillStyle = '#1b1b1b';
+        x2.fillStyle = SITE.css('lab');
         x2.fillText(txt, 512, py);
     };
-    row(b[0], 85, 70);
-    row(b[1], 180, 96);
+    const caption = () => {
+        x2.clearRect(0, 0, 1024, 256);
+        row(b[0], 92, 58, 550);
+        row(b[1], 176, 76, 700);
+    };
+    caption();
     const tex = new THREE.CanvasTexture(cv2);
     tex.anisotropy = rd.capabilities.getMaxAnisotropy();
     const YM = Math.max(...Q.map(q => {
@@ -1459,14 +992,24 @@ BT.forEach(b => {
             idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
         }
     }
-    gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    /* built around its own middle, so it can shrink in place as you zoom in */
+    const mid = [32, 33].map(k => pos.slice(3 * k, 3 * k + 3)).reduce((a, b) => a.map((q, n) => (q + b[n]) / 2));
+    gm.setAttribute('position', new THREE.Float32BufferAttribute(pos.map((q, n) => q - mid[n % 3]), 3));
     gm.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     gm.setIndex(idx);
     const mesh = new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    mesh.position.set(...mid);
     mesh.renderOrder = 2;
     G.borders.add(mesh);
     // Keep the original texture and mesh; retain its alpha mask for precise hit testing.
-    BORDER_IMAGES.push({ mesh, t: b[0], measurement: b[1], pixels: x2.getImageData(0, 0, cv2.width, cv2.height), info: BORDER_NOTES[b[0]].info, wiki: BORDER_NOTES[b[0]].wiki });
+    const rec = { mesh, t: b[0], measurement: b[1], at: w2g(pm[0], pm[1]), redraw: () => {
+        caption();
+        tex.needsUpdate = true;
+        rec.pixels = x2.getImageData(0, 0, cv2.width, cv2.height);
+    } };
+    rec.redraw();
+    BORDER_IMAGES.push(rec);
+    Object.assign(rec, { info: BORDER_NOTES[b[0]].info, wiki: BORDER_NOTES[b[0]].wiki });
 });
 /* forests, glaciers, deserts */
 [['Himalayan Moist Temperate Forests', 73.3, 34.1, 2, 'Galiyat/Murree/Neelum: pine, fir, deciduous forests.'], ['Swat–Dir–Chitral Coniferous Forests', 71.8, 35.1, 2, 'Deodar, blue pine and spruce forests of northern KP.'], ['Ziarat Juniper Forest', 67.7, 30.4, 3, 'One of the world\'s largest juniper forests, Balochistan.'], ['Indus Delta Mangroves', 67.8, 24.4, 3, 'Mangroves (Avicennia marina), Sindh coast; among the largest arid-climate mangrove forests.'], ['Changa Manga (planted)', 74, 31.1, 4, 'Man-made irrigated forest near Lahore.']].forEach(p => L('forests', p[0], p[1], p[2], p[3], p[4], '', 1.5));
@@ -1488,91 +1031,52 @@ const sp = new THREE.SphereGeometry(.55, 10, 8);
 });
 /* neighbour outlines come from Natural Earth, see BND.other */
 [['Pir Panjal', 74.8, 33.7, 3, 'Pir Panjal Range: outer Himalaya along the LOC; Kashmir valley lies beyond.'], ['Ladakh Range', 77.2, 34.6, 3, 'Ladakh Range: north of the upper Indus, Indian-administered Ladakh.'], ['Aravalli Range', 74.5, 27.5, 4, 'Aravalli: ancient range in Rajasthan, India.']].forEach(p => L('mountains', p[0], p[1], p[2], p[3], p[4], '', 3));
-/* UI */
-const NAMES = { relief: 'Relief colours', rivers: 'Rivers', mountains: 'Mountains', plateaus: 'Plateaus', forests: 'Forests', glaciers: 'Glaciers', deserts: 'Deserts', borders: 'Neighbours', loc: 'LOC', cities: 'Cities' };
-const ch = document.getElementById('chips');
-const inf = document.getElementById('info');
-let legendVisible = true;
+/* Layers panel: each row is both the map key and the switch for that layer. */
+const seg = c => SITE.line('var(--' + c + ')', 3);
+SITE.layers([
+    ['Land and water', [
+        { k: 'relief', label: 'Relief colours', fill: 'linear-gradient(90deg,var(--r9),var(--r4),var(--r5),var(--r7),var(--r1))' },
+        { k: 'rivers', label: 'Rivers', line: SITE.line('var(--water)', 3) },
+        { k: 'mountains', label: 'Mountains and passes', fill: 'var(--r7)' },
+        { k: 'plateaus', label: 'Plateaus', fill: 'var(--r5)' },
+        { k: 'deserts', label: 'Deserts', fill: 'var(--r4)' },
+        { k: 'forests', label: 'Forests and mangroves', fill: 'linear-gradient(90deg,var(--r2) 50%,var(--r3) 50%)' },
+        { k: 'glaciers', label: 'Glaciers and snow', fill: 'var(--r1)' }
+    ]],
+    ['Places and borders', [
+        { k: 'provinces', label: 'Province names', line: SITE.line('var(--line)', 1.6) },
+        { k: 'cities', label: 'Cities', line: '<svg viewBox="0 0 28 18"><circle cx="14" cy="9" r="5" fill="var(--pn)" stroke="var(--tx)" stroke-width="2"/></svg>' },
+        { k: 'loc', label: 'Line of Control', line: SITE.line('var(--loc)', 3, '6 4') },
+        { k: 'borders', label: 'Neighbours and border lengths', line: seg('line') }
+    ]],
+    ['Also on the map', [
+        { label: 'Irrigated plains', fill: 'var(--r9)' },
+        { label: 'Dry plains', fill: 'var(--r10)' },
+        { label: 'Sea', fill: 'var(--sea)' }
+    ]]
+], on, () => sync());
 function sync() {
-    for (const b of ch.querySelectorAll('.c')) {
-        if (b.dataset.k) {
-            b.classList.toggle('on', !!on[b.dataset.k]);
-        }
-    }
-    const mb = document.getElementById('pv');
-    if (mb) {
-        mb.classList.toggle('on', !!on.provinces);
-    }
-    const nb = document.getElementById('nb');
-    if (nb) {
-        nb.classList.toggle('on', !!on.borders);
-    }
-    const lb = document.getElementById('legendBtn');
-    if (lb) {
-        lb.classList.toggle('on', legendVisible);
-    }
     for (const k in G) {
-        G[k].visible = Object.prototype.hasOwnProperty.call(on, k) ? !!on[k] : true;
+        G[k].visible = Object.prototype.hasOwnProperty.call(on, k) ? !!on[k] : k !== 'plates'; /* the plate lines have no labels or switch */
     }
     BL.visible = true;
-    ch.querySelectorAll('.c').forEach(b => {
-        if (b.dataset.k || b.id) {
-            b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
-        }
-    });
+    SITE.syncLayers(on);
     paint();
 }
-function btn(t, k, fn, title) {
-    const b = document.createElement('button');
-    b.className = 'c';
-    b.textContent = t;
-    if (k) {
-        b.dataset.k = k;
-    }
-    if (title) {
-        b.title = title;
-    }
-    b.onclick = fn;
-    ch.appendChild(b);
-    return b;
-}
-btn('Show all', 0, () => {
+SITE.$('showAll').onclick = () => {
     for (const k in on) {
         on[k] = 1;
     }
     sync();
-});
-btn('Hide all', 0, () => {
+};
+SITE.$('hideAll').onclick = () => {
     for (const k in on) {
         if (k !== 'provinces' && k !== 'borders') {
             on[k] = 0;
         }
     }
     sync();
-});
-const legBtn = btn('Legend', 0, () => {
-    legendVisible = !legendVisible;
-    document.getElementById('leg').style.display = legendVisible ? 'block' : 'none';
-    sync();
-}, 'Show or hide the legend');
-legBtn.id = 'legendBtn';
-const nb = btn('Neighbours', 'borders', () => {
-    on.borders = on.borders ? 0 : 1;
-    sync();
-}, 'Show or hide neighbouring-country labels');
-nb.id = 'nb';
-const pv = btn('Provinces', 0, () => {
-    on.provinces = on.provinces ? 0 : 1;
-    sync();
-}, 'Show or hide province and region labels');
-pv.id = 'pv';
-for (const k of Object.keys(NAMES).filter(k => k !== 'borders')) {
-    btn(NAMES[k], k, () => {
-        on[k] = on[k] ? 0 : 1;
-        sync();
-    });
-}
-document.getElementById('rp').onclick = () => window.open('https://docs.google.com/forms/d/e/1FAIpQLSfNAkK-8pXp4tmlfI_QvHiGPTU_uBNgM0t3RBMq-qqMM4o8CQ/viewform', '_blank', 'noopener');
+};
 document.getElementById('resetView').onclick = () => setView('whole');
 const viewCycle = ['north', 'plains', 'aerial'];
 let viewIndex = -1;
@@ -1712,89 +1216,157 @@ function wikiForNote(title, cat) {
     }
     return page ? 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page.replace(/ /g, '_')) : '';
 }
-function escapeNote(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* ---------- notes, index and moving to a place ---------- */
+const KIND = { provinces: 'Province or region', mountains: 'Mountain', plateaus: 'Plateau', rivers: 'River', glaciers: 'Glacier', deserts: 'Desert', forests: 'Forest', cities: 'City', borders: 'Neighbouring country', loc: 'Line of Control' };
+const PEAK = / [\d,]+ m$/;
+const BORDER_POINTS = ['Wagah Border', 'Sir Creek', 'Taftan'];
+function kindOf(l) {
+    if (l.t === 'PAKISTAN') return 'Country';
+    if (/SEA$/.test(l.t)) return 'Sea';
+    if (l.measurement) return 'Border';
+    if (/Pass$/.test(l.t)) return 'Mountain pass';
+    if (l.cat === 'mountains') return PEAK.test(l.t) ? 'Mountain peak' : 'Mountain range';
+    if (l.t === 'INDUS DELTA') return 'River delta';
+    if (/Creek$/.test(l.t)) return 'Creek';
+    if (BORDER_POINTS.includes(l.t)) return 'Border crossing';
+    return KIND[l.cat] || '';
 }
-function tgl(w, b, on, off) {
-    const e = document.getElementById(w);
-    const x = document.getElementById(b);
-    x.onclick = () => {
-        e.classList.toggle('col');
-        x.textContent = e.classList.contains('col') ? off : on;
-        document.body.classList.toggle('tc', document.getElementById('top').classList.contains('col'));
-    };
+const pickCat = f => LB.filter(f);
+const GROUPS = [
+    ['Provinces and regions', pickCat(l => l.cat === 'provinces')],
+    ['Cities', pickCat(l => l.cat === 'cities')],
+    ['Rivers and delta', pickCat(l => l.cat === 'rivers')],
+    ['Mountain ranges', pickCat(l => l.cat === 'mountains' && !PEAK.test(l.t) && !/Pass$/.test(l.t))],
+    ['Peaks', pickCat(l => l.cat === 'mountains' && PEAK.test(l.t))],
+    ['Passes', pickCat(l => /Pass$/.test(l.t))],
+    ['Glaciers', pickCat(l => l.cat === 'glaciers')],
+    ['Plateaus', pickCat(l => l.cat === 'plateaus')],
+    ['Deserts', pickCat(l => l.cat === 'deserts')],
+    ['Forests', pickCat(l => l.cat === 'forests')],
+    ['Borders and Line of Control', [...BORDER_IMAGES, ...pickCat(l => l.cat === 'loc' || BORDER_POINTS.includes(l.t))]],
+    ['Country, neighbours and sea', pickCat(l => l.cat === 'borders' && !BORDER_POINTS.includes(l.t))]
+].filter(g => g[1].length);
+let chosen = null; /* the label being read about: always shown, highlighted */
+function choose(l) {
+    if (chosen && chosen.el) {
+        chosen.el.classList.remove('sel');
+    }
+    chosen = l;
+    if (l && l.el) {
+        l.el.classList.add('sel');
+        const b = l.el.style.display;
+        l.el.style.display = 'block';
+        l.w = l.el.offsetWidth;
+        l.h = l.el.offsetHeight;
+        l.el.style.display = b;
+    }
+    revision++;
 }
-tgl('top', 'tb', 'Hide', 'Help');
-tgl('infow', 'ib', 'Hide', 'Notes');
 function show(l) {
-    const w = document.getElementById('infow');
-    w.classList.remove('col');
-    document.getElementById('ib').textContent = 'Hide';
     const title = l.t;
     const detail = NOTE_DETAILS[title] || {};
-    const facts = FACTS[title] || [];
-    const wiki = l.wiki || wikiForNote(title, l.cat);
     const info = String(l.info || '').trim();
-    let html = '<b>' + escapeNote(title) + '</b>';
-    const rows = facts.slice();
-    if (l.measurement && !rows.some(r => /length/i.test(r[0]))) {
-        rows.unshift(['Length (atlas)', l.measurement]);
+    const facts = (FACTS[title] || []).slice();
+    if (l.measurement && !facts.some(r => /length/i.test(r[0]))) {
+        facts.unshift(['Length', l.measurement + ' (atlas figure)']);
     }
-    if (rows.length) {
-        html += '<table>' + rows.map(r => '<tr><td>' + escapeNote(r[0]) + '</td><td>' + escapeNote(r[1]) + '</td></tr>').join('') + '</table>';
-    }
-    const description = detail.description || info;
-    if (description) {
-        html += '<p><b>About:</b> ' + escapeNote(description) + '</p>';
-    }
+    const sections = [];
     if (detail.significance) {
-        html += '<p><b>Geographical significance:</b> ' + escapeNote(detail.significance) + '</p>';
+        sections.push(['Why it matters', detail.significance]);
     }
     if (info && detail.description && info !== detail.description) {
-        html += '<p><b>Map note:</b> ' + escapeNote(info) + '</p>';
+        sections.unshift(['Quick revision', info]);
     }
-    if (wiki) {
-        html += '<p><a href="' + escapeNote(wiki) + '" target="_blank" rel="noopener noreferrer">Read more on Wikipedia ↗</a></p>';
-    }
-    else {
-        html += '<p><i>A specific Wikipedia article has not yet been matched to this feature.</i></p>';
-    }
-    inf.innerHTML = html;
-    inf.scrollTop = 0;
+    const list = (GROUPS.find(g => g[1].includes(l)) || [0, []])[1];
+    const at = list.indexOf(l);
+    choose(l);
+    SITE.open('notes');
+    SITE.note({ title, kind: kindOf(l), facts, lead: detail.description || info, sections, wiki: l.wiki || wikiForNote(title, l.cat), go: () => goTo(l), prev: list[at - 1], next: list[at + 1], open: n => {
+            show(n);
+            goTo(n);
+        } });
 }
-const tm = document.getElementById('tm');
-const rt = document.documentElement;
-const isD = () => rt.dataset.theme ? rt.dataset.theme == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+/* Glide the camera to a place. Its layer is switched on if it was hidden. */
+let glide = null;
+function goTo(l, quiet) {
+    if (!quiet) {
+        const cat = l.cat || 'borders';
+        if (on[cat] === 0) {
+            on[cat] = 1;
+            sync();
+        }
+        if (SITE.phone() && SITE.tab() !== 'notes') {
+            SITE.open('notes');
+        }
+    }
+    const p = l.p || new V(X(l.at[0]), 0, Z(l.at[1]));
+    const wide = l.t === 'PAKISTAN' || l.cat === 'borders' && !BORDER_POINTS.includes(l.t);
+    const r = l.t === 'PAKISTAN' ? fit() : wide ? fit() * .8 : l.cat === 'provinces' ? fit() * .55 : l.cat === 'cities' || PEAK.test(l.t) ? fit() * .3 : fit() * .42;
+    glide = { t0: performance.now(), a: [T.x, T.z, R], b: l.t === 'PAKISTAN' ? [7, -2, r] : [p.x, p.z, r], ms: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 900 };
+    touched = true;
+}
+SITE.index(GROUPS, l => {
+    show(l);
+    goTo(l);
+});
 function theme() {
-    const bg = getComputedStyle(rt).getPropertyValue('--bg').trim();
+    const bg = SITE.css('bg');
     rd.setClearColor(bg);
     sc.fog.color.set(bg);
+    applyThemeColours();
+    const dark = SITE.dark();
+    INK.halo.color.set(SITE.css(dark ? 'line' : 'halo'));
+    INK.halo.opacity = dark ? .22 : .7;
+    INK.other.color.set(SITE.css('line-soft'));
+    INK.prov.color.set(SITE.css(dark ? 'halo' : 'line'));
+    INK.intl.color.set(dark ? SITE.css('line') : SITE.css('tx'));
+    INK.loc.color.set(SITE.css('loc'));
+    riverMat.color.set(SITE.css('water'));
+    riverEdge.color.set(SITE.css('water')).multiplyScalar(.6);
+    baseMat.color.set(bg).lerp(new THREE.Color(dark ? 0xffffff : 0x000000), dark ? .1 : .22);
+    BORDER_IMAGES.forEach(b => b.redraw());
     revision++;
-    applyAdminTheme();
-    buildLeg();
     if (window.__painted) {
         paint();
     }
-    tm.innerHTML = isD() ? '<span>\u2600</span><span class="lb"> Light</span>' : '<span>\u263e</span><span class="lb"> Dark</span>';
 }
-tm.onclick = () => {
-    rt.dataset.theme = isD() ? 'light' : 'dark';
-    try {
-        localStorage.setItem('atlas-theme', rt.dataset.theme);
-    }
-    catch (e) { }
-    theme();
+SITE.on('skin', theme);
+/* Web fonts arrive after the labels are first measured, so measure again and redraw the border captions. */
+const remeasure = () => {
+    LB.forEach(l => {
+        const d = l.el.style.display;
+        l.el.style.display = 'block';
+        l.w = l.el.offsetWidth;
+        l.h = l.el.offsetHeight;
+        l.el.style.display = d;
+    });
+    BORDER_IMAGES.forEach(b => b.redraw());
+    revision++;
 };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+if (document.fonts) {
+    Promise.all(['550 20px "Public Sans"', '600 20px "Source Serif 4"', 'italic 600 20px "Source Serif 4"'].map(f => document.fonts.load(f))).then(remeasure, () => { });
+}
 theme();
+/* About page, opened from the menu. */
+SITE.$('about').onclick = () => {
+    SITE.$('navDrop').hidden = true;
+    SITE.open('notes');
+    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies, made by Minty Mustafa.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
+};
 /* camera */
 let A = 0;
 let El = .95;
 let R = 230;
 let T = new V(7, 0, -2);
 let touched = false;
-const fit = () => Math.min(480, Math.max(230, 210 / cam.aspect));
+/* Distance that frames the whole map in the part of the window the panel leaves free. */
+const fit = () => {
+    const f = SITE.free(SITE.phone());
+    return Math.min(520, Math.max(212 * innerHeight / (f[3] - f[1]), 210 * innerHeight / (f[2] - f[0])));
+};
 function setView(which) {
+    glide = null;
+    choose(null);
     touched = true;
     A = 0;
     El = .95;
@@ -1820,18 +1392,37 @@ function setView(which) {
         touched = false;
     }
 }
+/* Keep the middle of the picture in the middle of the free area, easing across when the panel opens or closes. */
+const off = [0, 0];
+function aim(k) {
+    const f = SITE.free();
+    const x = (innerWidth - f[0] - f[2]) / 2;
+    const y = (innerHeight - f[1] - f[3]) / 2 + (SITE.phone() ? 0 : innerHeight * .04);
+    if (k < 1 && Math.abs(x - off[0]) + Math.abs(y - off[1]) < .5) {
+        return;
+    }
+    off[0] += (x - off[0]) * k;
+    off[1] += (y - off[1]) * k;
+    cam.setViewOffset(innerWidth, innerHeight, off[0], off[1], innerWidth, innerHeight);
+    revision++;
+}
 function size() {
     rd.setSize(innerWidth, innerHeight);
     cam.aspect = innerWidth / innerHeight;
-    cam.updateProjectionMatrix();
-    revision++;
+    aim(1);
     if (!touched) {
         R = fit();
     }
 }
 addEventListener('resize', size);
 size();
-R = Math.min(480, Math.max(230, 210 / cam.aspect));
+R = fit();
+SITE.on('layout', () => {
+    if (!touched) {
+        R = fit();
+    }
+    revision++;
+});
 /* Navigation input. Pan, orbit and zoom are separate operations and no input triggers more than one of them.
    Zoom:  two-finger scroll or mouse wheel, trackpad pinch (Chrome/Edge/Firefox deliver it as a wheel event with a browser-made ctrlKey, Safari as gesture events), and the + / - keys.
    Pan:   left-drag, Ctrl + move one finger/cursor (no click needed), Ctrl + click-drag, Ctrl + two-finger scroll.
@@ -1879,6 +1470,7 @@ function pan(dx, dy) {
 }
 cv.addEventListener('pointerdown', e => {
     touched = true;
+    glide = null;
     hv = null;
     ctrlDown = e.ctrlKey;
     if (NAVDEBUG) {
@@ -1991,6 +1583,9 @@ const up = e => {
         if (b) {
             show(b);
         }
+        else if (SITE.phone()) {
+            SITE.shut(); /* tapping empty map gives the whole screen back to it */
+        }
     }
     P.delete(e.pointerId);
 };
@@ -2005,6 +1600,7 @@ cv.addEventListener('pointerleave', () => {
 /* Wheel events. A pinch on Chrome/Edge/Firefox arrives with ctrlKey set even though Ctrl is not pressed, so a wheel event counts as a pinch only when ctrlKey is set and the physical Ctrl key is not down. */
 cv.addEventListener('wheel', e => {
     touched = true;
+    glide = null;
     e.preventDefault();
     const u = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? innerHeight : 1; /* normalise lines/pages to pixels (Firefox reports mouse-wheel notches in lines) */
     const dx = e.deltaX * u;
@@ -2087,11 +1683,30 @@ function stepKeys(now) {
 /* end navigation input */
 const v = new V();
 const labelOrder = [...LB].sort((a, b) => a.priority - b.priority || a.tier - b.tier || LB.indexOf(a) - LB.indexOf(b));
+/* Screen areas under the header, panel and buttons: no label is placed there. */
+function blocked() {
+    const f = SITE.free();
+    const c = SITE.$('mapctl').getBoundingClientRect();
+    const h = SITE.$('hidePanel').getBoundingClientRect();
+    return [[h.left, h.top, h.right, h.bottom], [-99, -99, innerWidth + 99, f[1]], [-99, -99, f[0], innerHeight + 99], [-99, f[3], innerWidth + 99, innerHeight + 99], [c.left, c.top, c.right, c.bottom]].filter(r => r[2] > r[0] && r[3] > r[1]);
+}
 let drawn = '';
 let settle = 0;
 function frame() {
     requestAnimationFrame(frame);
     stepKeys(performance.now());
+    aim(.25);
+    if (glide) {
+        const t = Math.min(1, (performance.now() - glide.t0) / glide.ms);
+        const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const m = k => glide.a[k] + (glide.b[k] - glide.a[k]) * e;
+        T.x = m(0);
+        T.z = m(1);
+        R = m(2);
+        if (t === 1) {
+            glide = null;
+        }
+    }
     /* Keep the map within reach: the point being looked at stays over the terrain. */
     T.x = Math.min(100, Math.max(-85, T.x));
     T.z = Math.min(85, Math.max(-90, T.z));
@@ -2107,12 +1722,16 @@ function frame() {
     settle--;
     cam.position.set(T.x + R * Math.cos(El) * Math.sin(A), T.y + R * Math.sin(El), T.z + R * Math.cos(El) * Math.cos(A));
     cam.lookAt(T);
+    const near = Math.max(0, Math.min(1, R / fit()));
+    LINE_W.value = Math.max(.28, near);
+    BORDER_IMAGES.forEach(b => b.mesh.scale.setScalar(Math.max(.45, near)));
     rd.render(sc, cam);
     const W = innerWidth;
     const H = innerHeight;
-    const used = [];
+    const used = blocked();
     const zoom = R / fit();
-    for (const l of labelOrder) {
+    placePin();
+    for (const l of chosen && chosen.el ? [chosen, ...labelOrder.filter(o => o !== chosen)] : labelOrder) {
         // Independent eligibility state prevents collision rejection from resetting zoom hysteresis.
         if (l.limit === Infinity) {
             l.zoomVisible = true;
@@ -2123,7 +1742,7 @@ function frame() {
         else if (!l.zoomVisible && zoom < l.limit * .94) {
             l.zoomVisible = true;
         }
-        let s = !!on[l.cat] && l.zoomVisible;
+        let s = !!on[l.cat] && (l.zoomVisible || l === chosen);
         if (s) {
             v.copy(l.p).project(cam);
             if (v.z < -1 || v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) {
@@ -2154,43 +1773,110 @@ function frame() {
     }
 }
 cv.addEventListener('webglcontextrestored', () => revision++);
-document.getElementById('leg').style.display = 'block';
-legendVisible = true;
+/* ---------- quiz: a pin on the map, four names ---------- */
+const QUIZ = { All: 0, Provinces: ['provinces'], Cities: ['cities'], Rivers: ['rivers'], Mountains: ['mountains'], 'Deserts and plateaus': ['deserts', 'plateaus'] };
+let quiz = null;
+const pin = SITE.$('pin');
+function placePin() {
+    pin.hidden = !(quiz && quiz.q);
+    if (pin.hidden) {
+        return;
+    }
+    v.copy(quiz.q.p).project(cam);
+    pin.style.transform = 'translate(' + (v.x + 1) / 2 * innerWidth + 'px,' + (1 - v.y) / 2 * innerHeight + 'px)';
+}
+const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const quizPool = cats => LB.filter(l => (cats || ['provinces', 'cities', 'rivers', 'mountains', 'deserts', 'plateaus']).includes(l.cat) && l.info && !/Creek$|DELTA/.test(l.t));
+function quizName(l) {
+    return SITE.nice(l.t).replace(PEAK, '');
+}
+function quizStart(topic) {
+    const pane = SITE.$('t-quiz');
+    let best = 0;
+    try {
+        best = +localStorage.getItem('atlas-quiz-' + topic) || 0;
+    }
+    catch (e) { }
+    quiz = null;
+    revision++;
+    pane.innerHTML = '<h2>Name the place</h2><p>A pin drops on the map with its labels hidden. Pick the right name out of four. Ten questions a round.</p><div class="set">' + Object.keys(QUIZ).map(t => '<button type="button" class="b" aria-pressed="' + (t === topic) + '" data-q="' + t + '">' + t + '</button>').join('') + '</div><button type="button" class="b main" id="qGo">Start</button>' + (best ? '<p class="foot">Your best in this topic: ' + best + ' out of 10</p>' : '');
+    pane.querySelectorAll('[data-q]').forEach(b => b.onclick = () => quizStart(b.dataset.q));
+    SITE.$('qGo').onclick = () => {
+        const pool = quizPool(QUIZ[topic]);
+        choose(null);
+        /* small topics repeat places so a round always has ten questions */
+        let list = shuffle(pool);
+        while (list.length < 10) {
+            list = list.concat(shuffle(pool));
+        }
+        quiz = { topic, pool, list: list.slice(0, 10), n: 0, score: 0 };
+        quizAsk();
+    };
+}
+function quizAsk() {
+    const pane = SITE.$('t-quiz');
+    if (quiz.n === 10) {
+        const s = quiz.score;
+        try {
+            const k = 'atlas-quiz-' + quiz.topic;
+            if (s > (+localStorage.getItem(k) || 0)) {
+                localStorage.setItem(k, s);
+            }
+        }
+        catch (e) { }
+        quiz.q = null;
+        revision++;
+        pane.innerHTML = '<h2>' + s + ' out of 10</h2><p>' + (s === 10 ? 'Every one right.' : 'Look up the ones you missed in Explore, then try again.') + '</p><div class="set"><button type="button" class="b main" id="qAgain">New round</button></div>';
+        SITE.$('qAgain').onclick = () => quizStart(quiz.topic);
+        document.body.classList.remove('quizzing');
+        return;
+    }
+    const q = quiz.q = quiz.list[quiz.n];
+    /* wrong answers are never places right next to the pin: the Nara lies inside the Thar, for example */
+    const far = l => l !== q && Math.hypot(l.p.x - q.p.x, l.p.z - q.p.z) > 9;
+    const same = shuffle(quiz.pool.filter(l => far(l) && kindOf(l) === kindOf(q)));
+    const rest = shuffle(quiz.pool.filter(l => far(l) && l.cat === q.cat && !same.includes(l)));
+    const opts = shuffle([q, ...same.concat(rest, shuffle(quiz.pool.filter(l => far(l) && l.cat !== q.cat))).slice(0, 3)]);
+    document.body.classList.add('quizzing');
+    goTo(q, true);
+    pane.innerHTML = '<p class="kind">Question ' + (quiz.n + 1) + ' of 10 · Score ' + quiz.score + '</p><div class="bar"><i style="width:' + quiz.n * 10 + '%"></i></div><h2>Which ' + ({ provinces: 'province or region', deserts: 'desert', plateaus: 'plateau' }[q.cat] || kindOf(q).toLowerCase()) + ' is this?</h2><div>' + opts.map((l, k) => '<button type="button" class="opt" data-o="' + k + '">' + SITE.esc(quizName(l)) + '</button>').join('') + '</div><div class="say" id="qSay" aria-live="polite"></div>';
+    pane.scrollTop = 0;
+    pane.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+        const right = opts[b.dataset.o] === q;
+        quiz.score += right ? 1 : 0;
+        quiz.n++;
+        pane.querySelectorAll('[data-o]').forEach(o => {
+            o.disabled = true;
+            if (opts[o.dataset.o] === q) {
+                o.classList.add('yes');
+                o.insertAdjacentHTML('beforeend', '<em>Correct answer</em>');
+            }
+        });
+        if (!right) {
+            b.classList.add('no');
+            b.insertAdjacentHTML('beforeend', '<em>Your answer</em>');
+        }
+        SITE.$('qSay').innerHTML = '<p>' + SITE.esc((NOTE_DETAILS[q.t] || {}).description || q.info) + '</p><button type="button" class="b main" id="qNext">' + (quiz.n === 10 ? 'See your score' : 'Next question') + '</button>';
+        SITE.$('qNext').onclick = quizAsk;
+        SITE.$('qNext').scrollIntoView({ block: 'nearest' });
+    });
+}
+quizStart('All');
+/* Labels come back whenever another tab is open. */
+SITE.on('layout', () => {
+    const playing = quiz && quiz.q && SITE.tab() === 'quiz';
+    document.body.classList.toggle('quizzing', !!playing);
+    if (quiz && quiz.q && !playing) {
+        quizStart(quiz.topic);
+    }
+});
+/* First note: what this is and how to move around. */
+SITE.note({ title: 'PAKISTAN', kind: 'Start here', facts: FACTS['PAKISTAN'], lead: NOTE_DETAILS['PAKISTAN'].description,
+    html: '<h3>Using this map</h3><ul>' + (matchMedia('(pointer:coarse)').matches ? '<li>Drag with one finger to turn the map</li><li>Use two fingers to move and zoom</li><li>Tap any name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Hold Shift and drag to turn the map</li><li>Click any name to read about it</li>') + '<li>Zoom in to see more names</li></ul><div class="acts"><button type="button" class="b main" id="s1">Browse every place</button><button type="button" class="b" id="s2">Take the quiz</button></div>',
+    foot: 'Heights are exaggerated. Boundaries and features are approximate: this is a study aid, not a survey map.' });
+SITE.$('s1').onclick = () => SITE.open('explore');
+SITE.$('s2').onclick = () => SITE.open('quiz');
 sync();
 window.__painted = true;
 frame();
-</script><script>
-(function () {
-    var btn = document.getElementById('navBtn');
-    var drop = document.getElementById('navDrop');
-    if (!btn || !drop) {
-        return;
-    }
-    function setOpen(o) {
-        drop.hidden = !o;
-        btn.setAttribute('aria-expanded', o ? 'true' : 'false');
-        btn.setAttribute('aria-label', o ? 'Close navigation menu' : 'Open navigation menu');
-    }
-    btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        setOpen(drop.hidden);
-    });
-    drop.addEventListener('click', function (e) {
-        if (e.target.closest('a')) {
-            setOpen(false);
-        }
-    });
-    /* capture phase so it still fires even if the map canvas handles the pointer event itself */
-    document.addEventListener('pointerdown', function (e) {
-        if (!drop.hidden && !e.target.closest('#navMenu')) {
-            setOpen(false);
-        }
-    }, true);
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !drop.hidden) {
-            setOpen(false);
-            btn.focus();
-        }
-    });
-})();
 </script></body></html>
