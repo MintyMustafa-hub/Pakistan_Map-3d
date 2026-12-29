@@ -12,4 +12,4 @@ Live site: https://pakistan3datlas.com/ (GitHub Pages, no build step)
 
 `tools/approved-geometry.json` holds the approved provinces, Kashmir and Line of Control shapes. Do not edit it.
 
-Map data: Natural Earth 1:10m (public domain); province boundaries from geoBoundaries PAK ADM1 (CC BY 4.0).
+Map data: Natural Earth 1:10m (public domain); motorways and N-10 © OpenStreetMap contributors (ODbL); province boundaries from geoBoundaries PAK ADM1 (CC BY 4.0).

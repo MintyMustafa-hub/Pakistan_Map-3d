@@ -7,8 +7,7 @@ Writes  ../data/traderoutes-geo.js
 Run     python3 build_traderoutes_data.py <folder with the ne_10m_*.geojson files>     (needs: pip install shapely)
 
 Road and rail lines are traced through the real Natural Earth network between the towns listed in
-LINES. The network has no M-14 motorway (opened 2022), so that one section is joined through its towns
-and marked schematic. Sea routes are illustrative and are checked not to cross land.
+LINES. Motorways and the N-10 are missing there and come from osm-motorways.json. Sea routes are illustrative and are checked not to cross land.
 """
 import heapq, json, math, os, sys
 import shapely
@@ -132,8 +131,10 @@ for key, kind, net, stops in LINES:
     s = LineString(raw).simplify(0.008)
     lines[key] = [[round(x, 3), round(y, 3)] for x, y in s.coords]
     print(f'{key:8} {kind:5} {sum(km(a, b) for a, b in zip(raw, raw[1:])):6.0f} km  {len(raw)}->{len(s.coords)} pts, worst town offset {worst:.1f} km')
-# M-14, Hakla to Yarik/Dera Ismail Khan: not in Natural Earth. Joined through towns beside its interchanges; schematic.
-lines['m14'] = [lines['cpecN'][-1], [72.83, 33.6], [72.64, 33.57], [72.27, 33.24], [71.92, 33.05], [71.57, 32.88], [71.28, 32.68], [71.1, 32.3], [70.83, 32.05], lines['cpecW'][0]]
+# Motorways and the coastal highway are newer than Natural Earth, so they come from OpenStreetMap (see osm-motorways.json).
+for k, c in json.load(open(os.path.join(HERE, 'osm-motorways.json')))['lines'].items():
+    lines[k] = [[round(x, 3), round(y, 3)] for x, y in LineString(c).simplify(0.008).coords]
+lines['m14'] = [lines['cpecN'][-1], *lines['m14'], lines['cpecW'][0]]
 
 # ---------- sea routes (illustrative) ----------
 SEA = {
@@ -161,6 +162,6 @@ geo.update(countries=countries, lines=lines)
 os.makedirs(os.path.join(HERE, '..', 'data'), exist_ok=True)
 out = os.path.join(HERE, '..', 'data', 'traderoutes-geo.js')
 with open(out, 'w') as fh:
-    fh.write('/* Built by tools/build_traderoutes_data.py. Countries, roads and railways: Natural Earth 1:10m (public domain).\n'
+    fh.write('/* Built by tools/build_traderoutes_data.py. Countries, roads and railways: Natural Earth 1:10m (public domain). Motorways and N-10: OpenStreetMap contributors (ODbL).\n'
              '   Provinces, Kashmir and the Line of Control: the approved atlas geometry, unchanged. */\nconst GEO = ' + json.dumps(geo, separators=(',', ':'), ensure_ascii=False) + ';\n')
 print(len(countries), 'countries,', npts, 'points,', os.path.getsize(out) // 1024, 'KB')

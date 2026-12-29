@@ -295,12 +295,13 @@ const CPEC = {color:'var(--cpec)', casing:'var(--cpec-casing)', width:4.4, dash:
 route(gSeaR, ['sea_suez', 'sea_malacca'], {color:'var(--sea-route)', width:1.9, dash:'5 6', note:'Ocean links'});
 route(gSeaR, ['sea_gulf', 'sea_karachi', 'sea_qasim'], {color:'var(--sea-route)', width:3.2, dash:'8 6', note:'Maritime route'});
 route(gLandR, ['n5'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'N-5 highway'});
+route(gLandR, ['m1', 'm2', 'm3', 'm4', 'm5', 'm9'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Motorways'});
+route(gLandR, ['n10'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Makran Coastal Highway'});
 route(gLandR, ['n40'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Quetta–Taftan'});
 route(gLandR, ['torkham', 'chaman'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Afghan border roads'});
 route(gRail, ['ml1'], {color:'var(--rail)', width:5, rail:1, note:'Main Line 1 (ML-1)'});
 route(gRail, ['ml3'], {color:'var(--rail)', width:5, rail:1, note:'Quetta–Taftan railway (ML-3)'});
-route(gCpec, ['cpecN', 'cpecW'], CPEC);
-route(gCpec, ['m14'], {...CPEC, width:3.4, dash:'1 7'});   // dotted: schematic section, see the CPEC note
+route(gCpec, ['cpecN', 'm14', 'cpecW'], CPEC);
 
 /* Direction arrows on the sea routes keep the same size on screen at every zoom (scaled in apply). */
 const ARROWS = [];
@@ -342,7 +343,7 @@ const LABEL_Z = {
   // medium: regional detail
   'KAZAKHSTAN':1.35, 'UZBEKISTAN':1.35, 'TURKMENISTAN':1.35, 'TAJIKISTAN':1.35, 'KYRGYZSTAN':1.35, 'OMAN':1.35, 'SAUDI ARABIA':1.35,
   'PERSIAN GULF':1.35, 'GULF OF OMAN':1.35, 'STRAIT OF HORMUZ':1.35, 'KASHGAR':1.35, 'KARACHI PORT':1.35, 'PORT QASIM':1.35,
-  'CPEC':1.35, 'MARITIME ROUTE':1.35, 'N-5':2, 'ML-1':2,
+  'CPEC':1.35, 'MARITIME ROUTE':1.35, 'N-5':2, 'ML-1':2, 'M-2':2.4, 'M-3':2.4, 'M-4':2.4, 'M-5':2.4, 'M-9':2.4, 'M-14':2.4, 'N-10':2.4,
   'SUEZ CANAL':0, 'BAB-EL-MANDEB':0, 'STRAIT OF MALACCA':0,
   'RED SEA':0, 'BAY OF BENGAL':0, 'CASPIAN SEA':0, 'INDIAN OCEAN':0, 'SOUTH CHINA SEA':0,
   'ISLAMABAD':1.8, 'PUNJAB':1.8, 'SINDH':1.8, 'BALOCHISTAN':1.8, 'KHYBER PAKHTUNKHWA':1.8,
@@ -385,6 +386,13 @@ const PLACES = [
   ['KASHGAR', 76.55, 39.55, 'places', 'Kashgar', 1],
   ['STRAIT OF HORMUZ', 56.55, 26.95, 'ports', 'Strait of Hormuz', 1],
   ['CPEC', 68.1, 31.6, 'cpec', 'CPEC', 1],
+  ['M-2', 72.75, 32.4, 'road', 'Motorways', 3],
+  ['M-3', 73.3, 31.0, 'road', 'Motorways', 3],
+  ['M-4', 72.4, 31.1, 'road', 'Motorways', 3],
+  ['M-5', 70.6, 28.8, 'road', 'Motorways', 3],
+  ['M-9', 67.7, 25.4, 'road', 'Motorways', 3],
+  ['M-14', 71.5, 32.7, 'cpec', 'CPEC', 3],
+  ['N-10', 64.6, 25.5, 'road', 'Makran Coastal Highway', 3],
   ['N-5', 70.2, 28.0, 'road', 'N-5 highway', 2],
   ['ML-1', 72.4, 30.35, 'rail', 'Main Line 1 (ML-1)', 2],
   ['SUEZ CANAL', 32.55, 31.1, 'ports', 'Suez Canal', 2],
@@ -766,13 +774,15 @@ const FACTS = {
 'Port Qasim':[['Coordinates','24.7667° N, 67.3333° E (Wikipedia)'],['Place','East of Karachi, Sindh'],['Role','Second major port of the Karachi area']],
 'Kashgar':[['Coordinates','39.4681° N, 75.9938° E (Wikipedia)'],['Region','Western Xinjiang, China'],['Role','Northern node of the corridor drawn on this map']],
 'Strait of Hormuz':[['Coordinates','26.6° N, 56.5° E (Wikipedia)'],['Between','Iran and the Musandam peninsula of Oman'],['Links','Persian Gulf and Gulf of Oman']],
-'CPEC':[['Drawn as','The real road alignment, from Natural Earth data'],['North','Kashgar, Tashkurgan, Khunjerab Pass, Gilgit, Chilas, Besham, Mansehra, Islamabad'],['West','Dera Ismail Khan, Zhob, Quetta, Surab, Panjgur, Hoshab, Turbat, Gwadar'],['Dotted part','M-14 motorway, Hakla to Dera Ismail Khan. Drawn town to town, not surveyed'],['Works (Oct 2026)','Widening of the existing N-50: Yarik–Zhob 2% done, Zhob–Kuchlak 16% done'],['Not coloured','Central and eastern CPEC alignments. The N-5 line shows the eastern side of the country']],
+'CPEC':[['Drawn as','The real road alignment, from Natural Earth and OpenStreetMap data'],['North','Kashgar, Tashkurgan, Khunjerab Pass, Gilgit, Chilas, Besham, Mansehra, Islamabad'],['West','Dera Ismail Khan, Zhob, Quetta, Surab, Panjgur, Hoshab, Turbat, Gwadar'],['Middle','M-14 motorway, Hakla to Dera Ismail Khan'],['Works (Oct 2026)','Widening of the existing N-50: Yarik–Zhob 2% done, Zhob–Kuchlak 16% done'],['Not coloured','Central and eastern CPEC alignments. The N-5 line shows the eastern side of the country']],
 'Maritime route':[['Drawn as','An illustrative corridor, not a vessel track or navigation chart'],['Through','Persian Gulf, Strait of Hormuz, Gulf of Oman, Arabian Sea'],['Toward','Gwadar, Karachi Port and Port Qasim'],['Traffic in 2026','Hormuz traffic has been far below normal since early 2026 (Lloyd’s List Intelligence, December 2026)']],
 'Ocean links':[['Drawn as','Illustrative corridors, not vessel tracks'],['West','Arabian Sea, Bab-el-Mandeb, Red Sea, Suez Canal'],['East','South of Sri Lanka, Strait of Malacca, South China Sea']],
 'Suez Canal':[['Country','Egypt'],['Links','Red Sea and Mediterranean Sea']],
 'Bab-el-Mandeb':[['Between','Yemen, and Djibouti and Eritrea'],['Links','Gulf of Aden and Red Sea']],
 'Strait of Malacca':[['Between','Malay Peninsula and Sumatra'],['Links','Indian Ocean and South China Sea']],
-'N-5 highway':[['Drawn as','The real road alignment, from Natural Earth data'],['Places','Karachi, Hyderabad, Sukkur, Multan, Lahore, Rawalpindi, Peshawar'],['Not shown','The newer motorways (such as M-2, M-3, M-4, M-5 and M-9), which run near this line']],
+'N-5 highway':[['Drawn as','The real road alignment, from Natural Earth data'],['Places','Karachi, Hyderabad, Sukkur, Multan, Lahore, Rawalpindi, Peshawar'],['Nearby','The motorways M-1 to M-5 and M-9 run close to this line and carry much of the long-distance traffic']],
+'Motorways':[['Drawn as','The real road alignment, from OpenStreetMap data (December 2026)'],['M-1','Islamabad–Peshawar'],['M-2','Lahore–Islamabad'],['M-3','Lahore–Abdul Hakeem'],['M-4','Pindi Bhattian–Faisalabad–Multan'],['M-5','Multan–Sukkur'],['M-9','Hyderabad–Karachi'],['Gap','No motorway is drawn between Sukkur and Hyderabad; traffic uses the N-5']],
+'Makran Coastal Highway':[['Drawn as','The real road alignment (N-10), from OpenStreetMap data (December 2026)'],['Places','Karachi (by the N-25), Ormara, Pasni, Gwadar']],
 'Afghan border roads':[['Drawn as','The real road alignment, from Natural Earth data'],['North','Peshawar, Torkham, Kabul'],['South','Quetta, Chaman, Kandahar'],['Status','The roads exist, but the crossings open and close with relations between the two countries']],
 'Main Line 1 (ML-1)':[['Drawn as','The real railway alignment, from Natural Earth data'],['Places','Karachi, Hyderabad, Rohri, Multan, Lahore, Rawalpindi, Peshawar'],['Length','About 1,687 km']],
 'Quetta–Taftan railway (ML-3)':[['Drawn as','The real railway alignment, from Natural Earth data'],['Places','Rohri, Jacobabad, Sibi, Quetta, Dalbandin, Taftan, Zahedan'],['Upgrade','Rohri–Taftan (996 km) approved July 2026, completion planned for 2033']],
@@ -798,6 +808,8 @@ const FACTS = {
 'Ideology chart':[['Kind','A study sketch of ideas. Not a law, a map, or a causal proof.']]
 };
 const NOTE_DETAILS = {
+'Motorways':{description:'Pakistan’s motorways are fast, limited-access roads that link Peshawar, Islamabad, Lahore, Faisalabad, Multan, Sukkur, Hyderabad and Karachi.', significance:'They carry goods between the northern cities and the ports. The M-5 was built as part of CPEC.'},
+'Makran Coastal Highway':{description:'The N-10 follows the Arabian Sea coast of Balochistan and joins Gwadar with Karachi.', significance:'It gives Gwadar Port a direct road to Pakistan’s largest city and its two older ports.'},
 'Quetta–Taftan railway (ML-3)':{description:'The railway from Rohri through Sibi and Quetta to Taftan continues to Zahedan in Iran.', significance:'It is Pakistan’s rail link with Iran. The approved upgrade is meant to carry minerals from Reko Diq. Source: Profit, 8 July 2026.'},
 'Main Line 1 (ML-1)':{description:'ML-1 is the main railway of Pakistan, from Karachi to Peshawar.', significance:'It links the port of Karachi with Sindh, Punjab and Khyber Pakhtunkhwa. An upgrade has long been planned under CPEC.'},
 'Afghan border roads':{description:'Two main roads cross into Afghanistan: Torkham, near the Khyber Pass, and Chaman, north of Quetta.', significance:'They are the shortest way from Pakistan’s ports to Kabul, Kandahar and Central Asia. Check current news before describing a crossing as open.'},
@@ -834,7 +846,7 @@ const NOTE_DETAILS = {
 'Port Qasim':{description:'Port Qasim is at 24.7667° N, 67.3333° E, east of Karachi.', significance:'It is Pakistan’s other major Karachi-area port. The short blue spur is an illustration that the maritime approach can serve both Karachi ports, not a surveyed channel into the port.'},
 'Kashgar':{description:'Kashgar (Kashi) is a city in western Xinjiang, China, at 39.4681° N, 75.9938° E.', significance:'It is the northern documented node of the corridor on this map. The line from Kashgar through Tashkurgan to Khunjerab follows the general direction of the Karakoram Highway. It does not trace every curve of the pavement.'},
 'Strait of Hormuz':{description:'The Strait of Hormuz, about 26.6° N, 56.5° E, is the narrow seaway between Iran and Oman’s Musandam peninsula.', significance:'It connects the Persian Gulf with the Gulf of Oman and, beyond that, the Arabian Sea. A large share of seaborne oil from the Gulf passes through it. The marker is the strait’s general position, not a single buoy or traffic-separation lane.'},
-'CPEC':{description:'The China–Pakistan Economic Corridor joins Kashgar in Xinjiang with Gwadar Port on the Arabian Sea. This map follows the Karakoram Highway and then the western alignment.', significance:'It gives western China a land link to the Arabian Sea and connects Gilgit-Baltistan, Khyber Pakhtunkhwa and Balochistan. Every solid-dashed part is an existing road; several sections in Balochistan are still being widened. Progress figures: ProPakistani, 29 October 2026.'},
+'CPEC':{description:'The China–Pakistan Economic Corridor joins Kashgar in Xinjiang with Gwadar Port on the Arabian Sea. This map follows the Karakoram Highway and then the western alignment.', significance:'It gives western China a land link to the Arabian Sea and connects Gilgit-Baltistan, Khyber Pakhtunkhwa and Balochistan. Every part drawn is an existing road; several sections in Balochistan are still being widened. Progress figures: ProPakistani, 29 October 2026.'},
 'Maritime route':{description:'Ships leaving the Persian Gulf pass Hormuz, follow the Gulf of Oman and enter the Arabian Sea, where Gwadar, Karachi and Port Qasim lie.', significance:'Pakistan’s ports sit close to the mouth of the Gulf. That closeness is an advantage in normal times and a risk when Hormuz is disrupted. The line shows geography, not how many ships are sailing today.'},
 'Quetta–Taftan':{description:'The N-40 highway crosses the desert of western Balochistan from Quetta to the Iranian border.', significance:'Taftan is the main land crossing between Pakistan and Iran.'},
 'Persian Gulf':{description:'The Persian Gulf lies between Iran and the Arabian Peninsula.', significance:'It opens to the Arabian Sea only through the Strait of Hormuz and the Gulf of Oman. Coastlines are Natural Earth, not a sketch.'},
@@ -864,7 +876,7 @@ const WIKI = {
 'Punjab':'Punjab, Pakistan','Sindh':'Sindh','Balochistan':'Balochistan, Pakistan','Khyber Pakhtunkhwa':'Khyber Pakhtunkhwa',
 'Gilgit-Baltistan':'Gilgit-Baltistan','Islamabad':'Islamabad','Kashmir':'Kashmir_conflict','Line of Control (LOC)':'Line of Control',
 'Gwadar Port':'Gwadar Port','Karachi Port':'Port of Karachi','Port Qasim':'Port Qasim','Kashgar':'Kashgar',
-'Strait of Hormuz':'Strait of Hormuz','CPEC':'China–Pakistan Economic Corridor','Maritime route':'Arabian Sea','Ocean links':'Sea lane','Suez Canal':'Suez Canal','Bab-el-Mandeb':'Bab-el-Mandeb','Strait of Malacca':'Strait of Malacca','N-5 highway':'N-5 National Highway','Afghan border roads':'Durand Line','Main Line 1 (ML-1)':'Karachi–Peshawar Railway Line','Quetta–Taftan railway (ML-3)':'Quetta–Taftan Railway Line',
+'Strait of Hormuz':'Strait of Hormuz','CPEC':'China–Pakistan Economic Corridor','Maritime route':'Arabian Sea','Ocean links':'Sea lane','Suez Canal':'Suez Canal','Bab-el-Mandeb':'Bab-el-Mandeb','Strait of Malacca':'Strait of Malacca','N-5 highway':'N-5 National Highway','Motorways':'Motorways of Pakistan','Makran Coastal Highway':'Makran Coastal Highway','Afghan border roads':'Durand Line','Main Line 1 (ML-1)':'Karachi–Peshawar Railway Line','Quetta–Taftan railway (ML-3)':'Quetta–Taftan Railway Line',
 'Quetta–Taftan':'Taftan, Balochistan','Persian Gulf':'Persian Gulf','Gulf of Oman':'Gulf of Oman','ARABIAN SEA':'Arabian Sea',
 'Strategic location':'Pakistan','Lahore':'Lahore','Peshawar':'Peshawar','Quetta':'Quetta','Gilgit':'Gilgit','Multan':'Multan','Faisalabad':'Faisalabad','Hyderabad':'Hyderabad, Sindh','Kabul':'Kabul','Kandahar':'Kandahar','New Delhi':'New Delhi','Zahedan':'Zahedan','Bandar Abbas':'Bandar Abbas','Resources and trade':'Economy of Pakistan','Fortress of Islam':'Two-Nation Theory','Ideology chart':'Two-Nation Theory'
 };
@@ -907,7 +919,7 @@ function show(l){
 }
 function topicButtons(){
   const topics=[['Strategic location','Location'],['Resources and trade','Resources'],['CPEC','CPEC'],['Maritime route','Sea routes'],['Fortress of Islam','Fortress of Islam'],['Ideology chart','Ideology chart']];
-  return '<p style="margin-top:8px"><b>Study notes</b></p>'+topics.map(t=>'<button type="button" class="topic" data-t="'+escapeNote(t[0])+'">'+escapeNote(t[1])+'</button>').join('');
+  return '<p style="margin-top:8px"><b>Study notes</b></p>'+topics.map(t=>'<button type="button" class="topic" data-t="'+escapeNote(t[0])+'">'+escapeNote(t[1])+'</button>').join('')+'<p style="margin:10px 0 0;opacity:.75">Map data: Natural Earth; motorways and N-10 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:inherit">© OpenStreetMap contributors</a></p>';
 }
 show({t:'Strategic location'});
 
