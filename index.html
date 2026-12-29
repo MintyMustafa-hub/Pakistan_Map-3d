@@ -3,10 +3,12 @@
 <title>Pakistan 3D Topography Map – Interactive Relief Atlas for Pakistan Studies</title>
 <meta name="description" content="Free interactive 3D map of Pakistan: mountains, rivers, glaciers, deserts, plateaus, forests, borders and the LOC. Made for Pakistan Studies students.">
 <meta name="keywords" content="3D map of Pakistan, Pakistan topography, Pakistan physical map, Pakistan Studies, rivers of Pakistan, mountains of Pakistan, glaciers, plateaus, deserts, Indus delta, Line of Control">
-<link rel="canonical" href="https://mintymustafa-hub.github.io/Pakistan_Map-3d/">
-<meta property="og:type" content="website"><meta property="og:title" content="Pakistan 3D Topography Map"><meta property="og:description" content="Explore Pakistan's mountains, rivers, glaciers, deserts, plateaus, forests and borders in an interactive 3D map for Pakistan Studies."><meta property="og:url" content="https://mintymustafa-hub.github.io/Pakistan_Map-3d/">
+<link rel="icon" type="image/png" href="image/favicon.png"><meta property="og:image" content="https://pakistan3datlas.com/image/logo.png">
+<script>try{const t=localStorage.getItem('atlas-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="canonical" href="https://pakistan3datlas.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="Pakistan 3D Topography Map"><meta property="og:description" content="Explore Pakistan's mountains, rivers, glaciers, deserts, plateaus, forests and borders in an interactive 3D map for Pakistan Studies."><meta property="og:url" content="https://pakistan3datlas.com/">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="Pakistan 3D Topography Map"><meta name="twitter:description" content="Interactive 3D map of Pakistan for Pakistan Studies students.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pakistan 3D Topography Atlas","url":"https://mintymustafa-hub.github.io/Pakistan_Map-3d/","description":"Interactive 3D map of Pakistan showing mountains, rivers, glaciers, deserts, plateaus, forests, neighbouring countries, borders and the Line of Control, for Pakistan Studies students.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pakistan 3D Topography Atlas","url":"https://pakistan3datlas.com/","description":"Interactive 3D map of Pakistan showing mountains, rivers, glaciers, deserts, plateaus, forests, neighbouring countries, borders and the Line of Control, for Pakistan Studies students.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true}</script>
 <style>
 :root {
   --bg: #dbe7ee;
@@ -398,6 +400,15 @@ body.tc #leg {
     padding: 4px 8px;
   }
 }
+/* Line samples in the legend: centred on the text, with a light edge so the black border line shows on the dark panel. */
+#leg i[style*="height:4px"] {
+  vertical-align: 3px;
+  box-shadow: 0 0 0 1px rgba(160,175,180,.7);
+}
+button:focus-visible,a:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
 /* Legend placement refinement: keep it high and clear of Help/instructions on phones. */
 @media (orientation: portrait) and (max-width: 819px) {
   #leg {
@@ -535,10 +546,10 @@ body.tc #leg {
 </style></head><body>
 <canvas id="cv"></canvas>
 <section class="sr"><h1>Pakistan 3D Topography Map</h1><p>An interactive 3D map of Pakistan for Pakistan Studies students. Rotate, zoom and pan the terrain, and switch layers on or off: mountains and peaks such as K2 and Nanga Parbat, rivers of the Indus system including the Jhelum, Chenab, Ravi, Sutlej and Kabul, the Indus Delta, glaciers such as Siachen and Baltoro, deserts such as Thar, Cholistan and Kharan, plateaus such as the Balochistan, Potohar and Deosai plateaus, forests, provinces and major cities. The map also shows neighbouring Afghanistan, Iran, China and India with border lengths, the Durand Line, the Line of Control, and the Arabian Sea coastline. Tap any label for notes. Boundaries and heights are approximate and intended as a study aid.</p></section><div id="lab"></div>
-<div class="ui" id="top"><div class="hd"><span class="ttl">Pakistan 3D Topography Atlas</span><button class="tg" id="tb">Hide</button></div><small><span class="hm">Scroll, pinch or + / −: zoom · Drag, Ctrl + move or Ctrl + scroll: pan · Add Shift to rotate</span><span class="ht">Drag: rotate · Two fingers: pan · Pinch: zoom</span> · Tap a label for notes · Zoom in for more labels</small></div><div id="quick"><button class="c" id="rp" title="Report a mistake"><span>⚑ Report</span><span class="lb"> a mistake</span></button><button class="c" id="resetView">Reset view</button><button class="c" id="changeView">Change view</button><button class="c" id="tm"></button><div id="navMenu"><button type="button" class="c" id="navBtn" aria-label="Open navigation menu" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="navDrop" hidden><a href="https://pakistan3datlas.com/traderoutes" id="navTrade">Visit Trade Routes</a><a href="https://www.chailink.co/mintymustafa" id="navChai" class="chai" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v2M11 3.5v2"/></svg>Buy me a chai</a></div></div></div>
+<div class="ui" id="top"><div class="hd"><span class="ttl">Pakistan 3D Topography Atlas</span><button class="tg" id="tb">Hide</button></div><small><span class="hm">Scroll, pinch or + / −: zoom · Drag, Ctrl + move or Ctrl + scroll: pan · Add Shift to rotate</span><span class="ht">Drag: rotate · Two fingers: pan · Pinch: zoom</span> · Tap a label for notes · Zoom in for more labels</small></div><div id="quick"><button class="c" id="rp" title="Report a mistake"><span>⚑ Report</span><span class="lb"> a mistake</span></button><button class="c" id="resetView">Reset view</button><button class="c" id="changeView">Change view</button><button class="c" id="tm"></button><div id="navMenu"><button type="button" class="c" id="navBtn" aria-label="Open navigation menu" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="navDrop" hidden><a href="traderoutes.html" id="navTrade">Visit Trade Routes</a><a href="https://www.chailink.co/mintymustafa" id="navChai" class="chai" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v2M11 3.5v2"/></svg>Buy me a chai</a></div></div></div>
 <div class="ui" id="infow"><div class="hd"><b>Notes</b><button class="tg" id="ib">Hide</button></div><div id="info"><b>Pakistan Studies map.</b> Heights are exaggerated; boundaries and features are approximate (study aid, not a survey map).</div></div>
 <div id="bar"><div class="ui" id="chips"></div></div><div class="ui" id="leg"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <script>
 const LON0 = 60;
 const LON1 = 80;
@@ -794,8 +805,17 @@ const PLI = [[72.8, 33.3, 1, .6, 'Potohar Plateau', 2, 'Potohar (Pothwar) Platea
 const PLT = PLI.map(p => p.slice(0, 4));
 /* renderer */
 const cv = document.getElementById('cv');
-const rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-rd.setPixelRatio(Math.min(3, devicePixelRatio));
+const rd = (() => {
+    try {
+        return new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    }
+    catch (e) {
+        document.getElementById('info').innerHTML = '<b>The 3D map could not start.</b> This browser or device has 3D graphics (WebGL) switched off. Try an up-to-date Chrome, Edge, Firefox or Safari, or open the <a href="traderoutes.html">Trade Routes map</a>, which does not need it.';
+        throw e;
+    }
+})();
+rd.setPixelRatio(Math.min(2, devicePixelRatio)); /* above 2 the eye sees no gain, and phones do more than twice the work */
+let revision = 0; /* goes up whenever something other than the camera changes the picture; see frame() */
 rd.setClearColor(0x0b1e2b);
 const sc = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(45, 1, 1, 2000);
@@ -897,6 +917,47 @@ function bid(i) {
     }
     return e >= 1.3 ? 7 : wp[i] > .5 ? 9 : 10;
 }
+/* Relief classes never change, so work them out once. Two passes of a 3x3 majority vote remove single-cell specks along the edges of
+   relief areas. Sea, neighbours and everything outside Pakistan are left alone. */
+let RELIEF = null;
+function reliefClasses() {
+    if (RELIEF) {
+        return RELIEF;
+    }
+    let cur = Uint8Array.from({ length: N }, (_, i) => bid(i));
+    const W = NX + 1;
+    for (let pass = 0; pass < 2; pass++) {
+        const next = cur.slice();
+        for (let y = 1; y < NZ; y++) {
+            for (let x = 1; x < NX; x++) {
+                const i = y * W + x;
+                if (cur[i] < 1 || cur[i] > 10) {
+                    continue;
+                }
+                const votes = new Uint8Array(11);
+                for (let j = -1; j <= 1; j++) {
+                    for (let k = -1; k <= 1; k++) {
+                        const c = cur[i + j * W + k];
+                        if (c > 0 && c < 11) {
+                            votes[c]++;
+                        }
+                    }
+                }
+                let best = cur[i];
+                for (let c = 1; c < 11; c++) {
+                    if (votes[c] > votes[best]) {
+                        best = c;
+                    }
+                }
+                if (votes[best] >= 5) {
+                    next[i] = best;
+                }
+            }
+        }
+        cur = next;
+    }
+    return RELIEF = cur;
+}
 function outline() {
     if (OL) {
         OG.remove(OL);
@@ -939,10 +1000,10 @@ function outline() {
     OG.add(OL);
 }
 function paint() {
+    BID.set(reliefClasses());
     const c = geo.attributes.color;
     for (let i = 0; i < N; i++) {
-        const b = bid(i);
-        BID[i] = b;
+        const b = BID[i];
         const e = E[i];
         const ix = i % (NX + 1);
         const lo = LON0 + ix / NX * (LON1 - LON0);
@@ -977,6 +1038,7 @@ function paint() {
     }
     c.needsUpdate = true;
     outline();
+    revision++;
 }
 sc.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
 /* overlays */
@@ -1143,6 +1205,36 @@ function ribbon(p, color, halfW, g, lift, dash) {
     const v = drape(p, lift);
     const pos = [];
     const idx = [];
+    if (!dash) {
+        /* Solid lines: one continuous strip whose sides follow the average direction around each point, so tight bends in the
+           coast and borders no longer bristle. The centre of the line passes through exactly the same points as before. */
+        const n = v.length;
+        const ring = v[0].distanceTo(v[n - 1]) < 1e-3;
+        const near = i => v[ring ? (i + n - 1) % (n - 1) : Math.min(n - 1, Math.max(0, i))];
+        let px = 0;
+        let pz = 1;
+        for (let i = 0; i < n; i++) {
+            let dx = 0;
+            let dz = 0;
+            for (let k = 1; k <= 3; k++) {
+                const a = near(i - k);
+                const b = near(i + k);
+                dx += b.x - a.x;
+                dz += b.z - a.z;
+            }
+            const L = Math.hypot(dx, dz);
+            if (L > 1e-4) {
+                px = -dz / L;
+                pz = dx / L;
+            }
+            const c = v[i];
+            pos.push(c.x + px * halfW, c.y, c.z + pz * halfW, c.x - px * halfW, c.y, c.z - pz * halfW);
+            if (i) {
+                const j = 2 * i;
+                idx.push(j - 2, j, j - 1, j - 1, j, j + 1);
+            }
+        }
+    }
     const quad = (a, b) => {
         const dx = b.x - a.x;
         const dz = b.z - a.z;
@@ -1156,8 +1248,8 @@ function ribbon(p, color, halfW, g, lift, dash) {
         pos.push(a.x + nx, a.y, a.z + nz, a.x - nx, a.y, a.z - nz, b.x + nx, b.y, b.z + nz, b.x - nx, b.y, b.z - nz);
         idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
     };
-    for (let i = 0; i < v.length - 1; i++) {
-        if (dash && (i % 4) >= 2) {
+    for (let i = 0; dash && i < v.length - 1; i++) {
+        if ((i % 4) >= 2) {
             continue;
         }
         quad(v[i], v[i + 1]);
@@ -1423,6 +1515,11 @@ function sync() {
         G[k].visible = Object.prototype.hasOwnProperty.call(on, k) ? !!on[k] : true;
     }
     BL.visible = true;
+    ch.querySelectorAll('.c').forEach(b => {
+        if (b.dataset.k || b.id) {
+            b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+        }
+    });
     paint();
 }
 function btn(t, k, fn, title) {
@@ -1672,6 +1769,7 @@ function theme() {
     const bg = getComputedStyle(rt).getPropertyValue('--bg').trim();
     rd.setClearColor(bg);
     sc.fog.color.set(bg);
+    revision++;
     applyAdminTheme();
     buildLeg();
     if (window.__painted) {
@@ -1681,6 +1779,10 @@ function theme() {
 }
 tm.onclick = () => {
     rt.dataset.theme = isD() ? 'light' : 'dark';
+    try {
+        localStorage.setItem('atlas-theme', rt.dataset.theme);
+    }
+    catch (e) { }
     theme();
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
@@ -1722,6 +1824,7 @@ function size() {
     rd.setSize(innerWidth, innerHeight);
     cam.aspect = innerWidth / innerHeight;
     cam.updateProjectionMatrix();
+    revision++;
     if (!touched) {
         R = fit();
     }
@@ -1984,8 +2087,24 @@ function stepKeys(now) {
 /* end navigation input */
 const v = new V();
 const labelOrder = [...LB].sort((a, b) => a.priority - b.priority || a.tier - b.tier || LB.indexOf(a) - LB.indexOf(b));
+let drawn = '';
+let settle = 0;
 function frame() {
+    requestAnimationFrame(frame);
     stepKeys(performance.now());
+    /* Keep the map within reach: the point being looked at stays over the terrain. */
+    T.x = Math.min(100, Math.max(-85, T.x));
+    T.z = Math.min(85, Math.max(-90, T.z));
+    /* Draw only when the camera or the layers changed, plus a few frames for the labels to settle. A still map costs no battery. */
+    const state = [A, El, R, T.x, T.z, revision].join();
+    if (state !== drawn) {
+        drawn = state;
+        settle = 4;
+    }
+    if (!settle) {
+        return;
+    }
+    settle--;
     cam.position.set(T.x + R * Math.cos(El) * Math.sin(A), T.y + R * Math.sin(El), T.z + R * Math.cos(El) * Math.cos(A));
     cam.lookAt(T);
     rd.render(sc, cam);
@@ -2033,8 +2152,8 @@ function frame() {
         l.s = s;
         l.el.style.display = s ? 'block' : 'none';
     }
-    requestAnimationFrame(frame);
 }
+cv.addEventListener('webglcontextrestored', () => revision++);
 document.getElementById('leg').style.display = 'block';
 legendVisible = true;
 sync();
