@@ -8,6 +8,9 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--back);color:var(--tx);font:var(--fs)/1.5 var(--sans)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
+/* phones paint a blue box over anything tappable, which on the map covers a whole country; turned off here, and buttons and links dim while pressed instead */
+html{-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.65}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
