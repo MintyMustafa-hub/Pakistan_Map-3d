@@ -1512,9 +1512,10 @@ function carry(a, b, r = R, turn = 0) {
     A += turn;
 }
 /* Two-finger touch, following how map apps do it (MapLibre / Mapbox, OpenLayers): zoom and turn are separate, each with its own threshold, so both can run in one touch.
-     zoom:  the gap between the fingers changes. The map zooms around the fingers and follows them.
+     zoom:  the gap between the fingers changes. The map zooms around the fingers.
      turn:  the fingers circle each other. The map turns around them.
-     orbit: both fingers slide the same way. Sideways turns the map, up and down tilts it. It never runs together with the other two.
+     orbit: both fingers slide the same way. Sideways turns the map, up and down tilts it. It takes over from the other two, and they take over from it, at any point in the touch.
+   Two fingers never pan: that is left to one finger, so a slide means the same thing before and after a zoom.
    A pinch always twists a little and a twist always pinches a little. So the first clear movement starts one of them, and the other joins only after a deliberate movement of its own.
    That movement is measured from a reference that moves along with the gesture (see drift), so small wobble in a long pinch never adds up to a turn.
    This runs once per frame, not once per event, because each finger reports separately and half an update looks like a different gesture. */
@@ -1523,6 +1524,9 @@ const TWIST_START = 18;
 const SLIDE_START = 10;
 const PINCH_JOIN = 30; /* pixels needed to join one that is already running */
 const TWIST_JOIN = 44;
+const PINCH_BACK = 24; /* pixels of pinch that end a slide */
+const SLIDE_JOIN = 18; /* pixels both fingers must share to turn a zoom or twist into a slide */
+const SLIDE_FORGET = 12; /* the slide is measured afresh after this much pinch or twist */
 const DRIFT = 40; /* after this much of the running movement, forget the wobble so far */
 const HOLD = 14; /* after a two-finger gesture, the finger left behind must move this far before it pans */
 let two = null;
@@ -1541,7 +1545,7 @@ function change(s, n) {
     const la = Math.hypot(ax, ay);
     const lb = Math.hypot(bx, by);
     const slide = Math.hypot(ax + bx, ay + by) / 2;
-    return { pinch: Math.abs(n.gap - s.gap), twist: Math.abs(turned(s.ang, n.ang)) * Math.min(s.gap, n.gap), slide, together: Math.min(la, lb) > .5 * Math.max(la, lb) && Math.hypot(bx - ax, by - ay) < slide };
+    return { pinch: Math.abs(n.gap - s.gap), twist: Math.abs(turned(s.ang, n.ang)) * Math.min(s.gap, n.gap), slide, apart: Math.hypot(bx - ax, by - ay), together: Math.min(la, lb) > .5 * Math.max(la, lb) && Math.hypot(bx - ax, by - ay) < slide };
 }
 function recognise(g, n) {
     const c = change(g.ref, n);
@@ -1556,23 +1560,35 @@ function recognise(g, n) {
             g.zoom = true;
         }
         if (g.zoom || g.turn || g.orbit) {
-            g.ref = n;
+            g.ref = g.slideRef = n;
         }
         return;
     }
-    if (g.zoom && g.turn) {
-        return;
+    if (!g.orbit) {
+        const s = change(g.slideRef, n);
+        if (s.together && s.slide > SLIDE_JOIN) {
+            g.zoom = g.turn = false;
+            g.orbit = true;
+            g.ref = n;
+            return;
+        }
+        if (!s.together && s.apart > SLIDE_FORGET) {
+            g.slideRef = n;
+        }
+        if (g.zoom && g.turn) {
+            return;
+        }
     }
     const drift = g.zoom ? c.pinch > DRIFT && c.twist < c.pinch / 2 : g.turn ? c.twist > DRIFT && c.pinch < c.twist / 2 : c.slide > DRIFT && Math.max(c.pinch, c.twist) < c.slide / 2;
     if (drift) {
         g.ref = n;
         return;
     }
-    const zoom = !g.zoom && c.pinch > PINCH_JOIN;
+    const zoom = !g.zoom && c.pinch > (g.orbit ? PINCH_BACK : PINCH_JOIN);
     const turn = !g.turn && c.twist > TWIST_JOIN;
     if (zoom || turn) {
         if (g.orbit) {
-            g.ref = n;
+            g.ref = g.slideRef = n;
         }
         g.orbit = false;
         g.zoom = g.zoom || zoom;
@@ -1591,7 +1607,12 @@ function stepTouch() {
         orbit(n.mid[0] - l.mid[0], n.mid[1] - l.mid[1]);
     }
     else if (two.zoom || two.turn) {
-        carry(l.mid, n.mid, two.zoom ? Math.min(560, Math.max(28, R * l.gap / n.gap)) : R, two.turn ? turned(l.ang, n.ang) : 0);
+        /* Zoom and turn around the point that stays still: midway when both fingers move, the resting finger when only one does. */
+        const la = Math.hypot(n.a[0] - l.a[0], n.a[1] - l.a[1]);
+        const lb = Math.hypot(n.b[0] - l.b[0], n.b[1] - l.b[1]);
+        const w = la + lb ? la / (la + lb) : .5;
+        const pivot = [n.a[0] + (n.b[0] - n.a[0]) * w, n.a[1] + (n.b[1] - n.a[1]) * w];
+        carry(pivot, pivot, two.zoom ? Math.min(560, Math.max(28, R * l.gap / n.gap)) : R, two.turn ? turned(l.ang, n.ang) : 0);
     }
 }
 /* Called whenever a finger lands or lifts. */
@@ -1601,7 +1622,7 @@ function fingers() {
     hold = null;
     if (P.size === 2) {
         const n = twoNow();
-        two = { zoom: false, turn: false, orbit: false, ref: n, last: n };
+        two = { zoom: false, turn: false, orbit: false, ref: n, slideRef: n, last: n };
     }
     else if (was && P.size === 1) {
         hold = [...P.values()][0].slice(0, 2);
