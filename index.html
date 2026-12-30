@@ -1459,7 +1459,7 @@ SITE.on('layout', () => {
    Zoom:  two-finger scroll or mouse wheel, trackpad pinch (Chrome/Edge/Firefox deliver it as a wheel event with a browser-made ctrlKey, Safari as gesture events), and the + / - keys.
    Pan:   left-drag, Ctrl + move one finger/cursor (no click needed), Ctrl + click-drag, Ctrl + two-finger scroll.
    Orbit: hold Shift with any of those (Ctrl + Shift + move/drag/scroll), or Shift + scroll/drag on its own. Right-drag also orbits.
-   Touch screens: one finger pans; two fingers pinch to zoom, twist to turn, or slide together to turn and tilt (see stepTouch). */
+   Touch screens keep their own mapping: one finger orbits, two fingers pan and pinch. */
 const NAV = { pinch: 1, scrollZoom: 1, scrollPan: 1, scrollOrbit: 1, keyZoom: 1 }; /* sensitivity multipliers, 1 = default; pinch has its own */
 const PINCH_RATE = .014; /* pinch: zoom per wheel-delta unit, per-event cap; keys: zoom rate per second */
 const PINCH_MAX = 30;
@@ -1483,151 +1483,22 @@ function orbit(dx, dy) {
     El = Math.min(1.5, Math.max(.15, El + dy * .006));
 }
 const P = new Map();
+let ld = 0;
+let lm = [0, 0];
 let moved = 0;
+const ang = () => {
+    const a = [...P.values()];
+    return Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]);
+};
+let lang = 0;
+const mid = () => {
+    const a = [...P.values()];
+    return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])];
+};
 function pan(dx, dy) {
     const s = R * .0016;
     T.x -= Math.cos(A) * dx * s - Math.sin(A) * dy * s * -1;
     T.z += -Math.sin(A) * dx * s * -1 - Math.cos(A) * dy * s;
-}
-/* Ground position under a screen point, measured from the look-at point in units of the camera distance. It depends only on the camera's direction.
-   Rays near or above the horizon are cut short so that a small finger movement never throws the map far away. */
-const touchRay = new THREE.Raycaster();
-const touchPoint = new THREE.Vector2();
-function groundAt(x, y) {
-    touchPoint.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
-    touchRay.setFromCamera(touchPoint, cam);
-    const d = touchRay.ray.direction;
-    const c = new V().setFromMatrixColumn(cam.matrixWorld, 2);
-    const t = c.y / Math.max(-d.y, c.y * .35);
-    return [c.x + d.x * t, c.z + d.z * t];
-}
-/* Move the map so that the ground under screen point a ends up under b, while the distance becomes r and the heading turns by turn. */
-function carry(a, b, r = R, turn = 0) {
-    const p = groundAt(a[0], a[1]);
-    const q = groundAt(b[0], b[1]);
-    const c = Math.cos(turn);
-    const s = Math.sin(turn);
-    T.x += R * p[0] - r * (q[0] * c + q[1] * s);
-    T.z += R * p[1] - r * (q[1] * c - q[0] * s);
-    R = r;
-    A += turn;
-}
-/* Two-finger touch, following how map apps do it (MapLibre / Mapbox, OpenLayers): zoom and turn are separate, each with its own threshold, so both can run in one touch.
-     zoom:  the gap between the fingers changes. The map zooms around the fingers.
-     turn:  the fingers circle each other. The map turns around them.
-     orbit: both fingers slide the same way. Sideways turns the map, up and down tilts it. It takes over from the other two, and they take over from it, at any point in the touch.
-   Two fingers never pan: that is left to one finger, so a slide means the same thing before and after a zoom.
-   A pinch always twists a little and a twist always pinches a little. So the first clear movement starts one of them, and the other joins only after a deliberate movement of its own.
-   That movement is measured from a reference that moves along with the gesture (see drift), so small wobble in a long pinch never adds up to a turn.
-   This runs once per frame, not once per event, because each finger reports separately and half an update looks like a different gesture. */
-const PINCH_START = 14; /* pixels of movement that start the first one */
-const TWIST_START = 18;
-const SLIDE_START = 10;
-const PINCH_JOIN = 30; /* pixels needed to join one that is already running */
-const TWIST_JOIN = 44;
-const PINCH_BACK = 24; /* pixels of pinch that end a slide */
-const SLIDE_JOIN = 18; /* pixels both fingers must share to turn a zoom or twist into a slide */
-const SLIDE_FORGET = 12; /* the slide is measured afresh after this much pinch or twist */
-const DRIFT = 40; /* after this much of the running movement, forget the wobble so far */
-const HOLD = 14; /* after a two-finger gesture, the finger left behind must move this far before it pans */
-let two = null;
-let hold = null;
-const twoNow = () => {
-    const [a, b] = [...P.values()];
-    return { a: [a[0], a[1]], b: [b[0], b[1]], mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], gap: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), ang: Math.atan2(b[1] - a[1], b[0] - a[0]) };
-};
-const turned = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-/* How far the fingers have moved between two moments: change of gap, twist and common slide, all in pixels. */
-function change(s, n) {
-    const ax = n.a[0] - s.a[0];
-    const ay = n.a[1] - s.a[1];
-    const bx = n.b[0] - s.b[0];
-    const by = n.b[1] - s.b[1];
-    const la = Math.hypot(ax, ay);
-    const lb = Math.hypot(bx, by);
-    const slide = Math.hypot(ax + bx, ay + by) / 2;
-    return { pinch: Math.abs(n.gap - s.gap), twist: Math.abs(turned(s.ang, n.ang)) * Math.min(s.gap, n.gap), slide, apart: Math.hypot(bx - ax, by - ay), together: Math.min(la, lb) > .5 * Math.max(la, lb) && Math.hypot(bx - ax, by - ay) < slide };
-}
-function recognise(g, n) {
-    const c = change(g.ref, n);
-    if (!g.zoom && !g.turn && !g.orbit) {
-        if (c.slide > SLIDE_START && c.together) {
-            g.orbit = true;
-        }
-        else if (c.twist > TWIST_START && c.twist > 1.7 * c.pinch) {
-            g.turn = true;
-        }
-        else if (c.pinch > PINCH_START) {
-            g.zoom = true;
-        }
-        if (g.zoom || g.turn || g.orbit) {
-            g.ref = g.slideRef = n;
-        }
-        return;
-    }
-    if (!g.orbit) {
-        const s = change(g.slideRef, n);
-        if (s.together && s.slide > SLIDE_JOIN) {
-            g.zoom = g.turn = false;
-            g.orbit = true;
-            g.ref = n;
-            return;
-        }
-        if (!s.together && s.apart > SLIDE_FORGET) {
-            g.slideRef = n;
-        }
-        if (g.zoom && g.turn) {
-            return;
-        }
-    }
-    const drift = g.zoom ? c.pinch > DRIFT && c.twist < c.pinch / 2 : g.turn ? c.twist > DRIFT && c.pinch < c.twist / 2 : c.slide > DRIFT && Math.max(c.pinch, c.twist) < c.slide / 2;
-    if (drift) {
-        g.ref = n;
-        return;
-    }
-    const zoom = !g.zoom && c.pinch > (g.orbit ? PINCH_BACK : PINCH_JOIN);
-    const turn = !g.turn && c.twist > TWIST_JOIN;
-    if (zoom || turn) {
-        if (g.orbit) {
-            g.ref = g.slideRef = n;
-        }
-        g.orbit = false;
-        g.zoom = g.zoom || zoom;
-        g.turn = g.turn || turn;
-    }
-}
-function stepTouch() {
-    if (!two) {
-        return;
-    }
-    const n = twoNow();
-    const l = two.last;
-    two.last = n;
-    recognise(two, n);
-    if (two.orbit) {
-        orbit(n.mid[0] - l.mid[0], n.mid[1] - l.mid[1]);
-    }
-    else if (two.zoom || two.turn) {
-        /* Zoom and turn around the point that stays still: midway when both fingers move, the resting finger when only one does. */
-        const la = Math.hypot(n.a[0] - l.a[0], n.a[1] - l.a[1]);
-        const lb = Math.hypot(n.b[0] - l.b[0], n.b[1] - l.b[1]);
-        const w = la + lb ? la / (la + lb) : .5;
-        const pivot = [n.a[0] + (n.b[0] - n.a[0]) * w, n.a[1] + (n.b[1] - n.a[1]) * w];
-        carry(pivot, pivot, two.zoom ? Math.min(560, Math.max(28, R * l.gap / n.gap)) : R, two.turn ? turned(l.ang, n.ang) : 0);
-    }
-}
-/* Called whenever a finger lands or lifts. */
-function fingers() {
-    const was = two;
-    two = null;
-    hold = null;
-    if (P.size === 2) {
-        const n = twoNow();
-        two = { zoom: false, turn: false, orbit: false, ref: n, slideRef: n, last: n };
-    }
-    else if (was && P.size === 1) {
-        hold = [...P.values()][0].slice(0, 2);
-    }
 }
 cv.addEventListener('pointerdown', e => {
     touched = true;
@@ -1642,8 +1513,13 @@ cv.addEventListener('pointerdown', e => {
     }
     cv.setPointerCapture(e.pointerId);
     P.set(e.pointerId, [e.clientX, e.clientY, e.button, e.pointerType]);
-    moved = P.size > 1 ? 99 : 0; /* a two-finger gesture never counts as a tap */
-    fingers();
+    moved = 0;
+    if (P.size == 2) {
+        const m = mid();
+        lm = [m[0], m[1]];
+        ld = m[2];
+        lang = ang();
+    }
 });
 cv.addEventListener('pointermove', e => {
     ctrlDown = e.ctrlKey;
@@ -1670,21 +1546,19 @@ cv.addEventListener('pointermove', e => {
     p[0] = e.clientX;
     p[1] = e.clientY;
     if (P.size == 1) {
-        if (hold) {
-            if (Math.hypot(p[0] - hold[0], p[1] - hold[1]) < HOLD) {
-                return;
-            }
-            hold = null;
-        }
-        if (p[3] === 'touch') {
-            carry([p[0] - dx, p[1] - dy], p);
-        }
-        else if (e.shiftKey || (p[2] == 2 && !e.ctrlKey)) {
+        if (p[3] === 'touch' || e.shiftKey || (p[2] == 2 && !e.ctrlKey)) {
             orbit(dx, dy);
         }
         else {
             pan(dx, dy);
         }
+    }
+    else if (P.size == 2) {
+        const m = mid();
+        R = Math.min(560, Math.max(28, R * ld / Math.max(1, m[2])));
+        pan(m[0] - lm[0], m[1] - lm[1]);
+        lm = [m[0], m[1]];
+        ld = m[2];
     }
 });
 const borderRay = new THREE.Raycaster();
@@ -1746,12 +1620,10 @@ const up = e => {
         }
     }
     P.delete(e.pointerId);
-    fingers();
 };
 cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', e => {
     P.delete(e.pointerId);
-    fingers();
     hv = null;
 });
 cv.addEventListener('pointerleave', () => {
@@ -1855,7 +1727,6 @@ let settle = 0;
 function frame() {
     requestAnimationFrame(frame);
     stepKeys(performance.now());
-    stepTouch();
     aim(.25);
     if (glide) {
         const t = Math.min(1, (performance.now() - glide.t0) / glide.ms);
@@ -2037,12 +1908,14 @@ const guide = (() => {
     const btn = SITE.$('guideBtn');
     const icon = d => '<svg class="i" viewBox="0 0 32 32" aria-hidden="true">' + d + '</svg>';
     const tip = (x, y, r = 3) => '<circle class="tip" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
-    const MOVE = icon(tip(16, 16, 3.5) + '<path d="M16 9V3m-3 3 3-3 3 3M16 23v6m-3-3 3 3 3-3M9 16H3m3-3-3 3 3 3M23 16h6m-3-3 3 3-3 3"/>');
-    const ZOOM = icon(tip(12, 20) + tip(20, 12) + '<path d="M8.500 23.500 4 28m0-5v5h5M23.500 8.500 28 4m-5 0h5v5"/>');
-    const TURN = icon(tip(10, 16) + tip(22, 16) + '<path d="M6 9.500A12 12 0 0 1 26 9.500m.5-5v5h-5M26 22.500A12 12 0 0 1 6 22.500m-.5 5v-5h5"/>');
-    const TILT = icon(tip(11, 16) + tip(21, 16) + '<path d="M11 10V4m-3 3 3-3 3 3M21 10V4m-3 3 3-3 3 3M11 22v6m-3-3 3 3 3-3M21 22v6m-3-3 3 3 3-3"/>');
+    const FOUR = '<path d="M16 9V3m-3 3 3-3 3 3M16 23v6m-3-3 3 3 3-3M9 16H3m3-3-3 3 3 3M23 16h6m-3-3 3 3-3 3"/>';
+    const MOVE = icon(tip(16, 16, 3.5) + FOUR);
+    const MOVE2 = icon(tip(12.5, 16, 2.6) + tip(19.5, 16, 2.6) + FOUR);
+    const ZOOM = icon(tip(12, 20) + tip(20, 12) + '<path d="M8.5 23.5 4 28m0-5v5h5M23.5 8.5 28 4m-5 0h5v5"/>');
+    const TURN = icon(tip(16, 16, 3.5) + '<path d="M10 16H3m4-4-4 4 4 4M22 16h7m-4-4 4 4-4 4"/>');
+    const TILT = icon(tip(16, 16, 3.5) + '<path d="M16 10V3m-4 4 4-4 4 4M16 22v7m-4-4 4 4 4-4"/>');
     const rows = matchMedia('(pointer:coarse)').matches
-        ? [[MOVE, 'Move', 'Drag one finger'], [ZOOM, 'Zoom', 'Pinch two fingers'], [TURN, 'Turn', 'Twist two fingers'], [TILT, 'Tilt', 'Slide two fingers up or down']]
+        ? [[TURN, 'Turn', 'Drag one finger sideways'], [TILT, 'Tilt', 'Drag one finger up or down'], [MOVE2, 'Move', 'Drag two fingers together'], [ZOOM, 'Zoom', 'Pinch two fingers']]
         : [[MOVE, 'Move', 'Drag'], [ZOOM, 'Zoom', 'Scroll'], [TURN, 'Turn', 'Hold Shift and drag sideways'], [TILT, 'Tilt', 'Hold Shift and drag up or down']];
     el.innerHTML = '<ul>' + rows.map(r => '<li>' + r[0] + '<span><b>' + r[1] + '</b>' + r[2] + '</span></li>').join('') + '</ul><button type="button" class="b" id="guideOk">Got it</button>';
     /* Centred at the top of the part of the map that the panel leaves free. */
@@ -2087,7 +1960,7 @@ const guide = (() => {
 })();
 /* First note: what this is and how to move around. */
 SITE.note({ title: 'PAKISTAN', kind: 'Start here', facts: FACTS['PAKISTAN'], lead: NOTE_DETAILS['PAKISTAN'].description,
-    html: '<h3>Using this map</h3><ul>' + (matchMedia('(pointer:coarse)').matches ? '<li>Drag with one finger to move the map</li><li>Pinch with two fingers to zoom</li><li>Twist two fingers to turn it</li><li>Slide two fingers up or down to tilt it</li><li>Tap any name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Hold Shift and drag to turn the map</li><li>Click any name to read about it</li>') + '<li>Zoom in to see more names</li></ul><div class="acts"><button type="button" class="b main" id="s1">Browse every place</button><button type="button" class="b" id="s2">Take the quiz</button></div>',
+    html: '<h3>Using this map</h3><ul>' + (matchMedia('(pointer:coarse)').matches ? '<li>Drag with one finger to turn and tilt the map</li><li>Drag two fingers together to move it</li><li>Pinch with two fingers to zoom</li><li>Tap any name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Hold Shift and drag to turn the map</li><li>Click any name to read about it</li>') + '<li>Zoom in to see more names</li></ul><div class="acts"><button type="button" class="b main" id="s1">Browse every place</button><button type="button" class="b" id="s2">Take the quiz</button></div>',
     foot: 'Heights are exaggerated. Boundaries and features are approximate: this is a study aid, not a survey map.' });
 SITE.$('s1').onclick = () => SITE.open('explore');
 SITE.$('s2').onclick = () => SITE.open('quiz');
