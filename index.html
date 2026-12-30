@@ -33,7 +33,8 @@
 <section class="pane" id="t-notes" role="tabpanel" aria-live="polite"></section>
 <section class="pane lay" id="t-layers" role="tabpanel" hidden><div class="acts"><button type="button" class="b" id="showAll">Show all</button><button type="button" class="b" id="hideAll">Hide all</button></div><div id="rows"></div></section>
 <section class="pane quiz" id="t-quiz" role="tabpanel" hidden></section></aside>
-<div id="mapctl"><button type="button" id="resetView">Reset view</button><button type="button" id="changeView">Change view</button></div>
+<div id="mapctl"><button type="button" id="resetView">Reset view</button><button type="button" id="changeView">Change view</button><button type="button" id="guideBtn" aria-expanded="false" aria-controls="guide">Controls</button></div>
+<section id="guide" aria-label="How to move the map" hidden></section>
 <div id="pin" hidden><svg viewBox="0 0 34 44"><path d="M17 42C17 42 32 26 32 16A15 15 0 0 0 2 16C2 26 17 42 17 42Z"/><circle cx="17" cy="16" r="5.5"/></svg></div>
 <script src="assets/site.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -1901,9 +1902,65 @@ SITE.on('layout', () => {
         quizStart(quiz.topic);
     }
 });
+/* Controls guide: a small card over the map. It opens by itself on a touch screen's first visit, and from the Controls button at any time. It stays while the map is used, so the controls can be tried with it open. Only Got it closes it. */
+const guide = (() => {
+    const el = SITE.$('guide');
+    const btn = SITE.$('guideBtn');
+    const icon = d => '<svg class="i" viewBox="0 0 32 32" aria-hidden="true">' + d + '</svg>';
+    const tip = (x, y, r = 3) => '<circle class="tip" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    const FOUR = '<path d="M16 9V3m-3 3 3-3 3 3M16 23v6m-3-3 3 3 3-3M9 16H3m3-3-3 3 3 3M23 16h6m-3-3 3 3-3 3"/>';
+    const MOVE = icon(tip(16, 16, 3.5) + FOUR);
+    const MOVE2 = icon(tip(12.5, 16, 2.6) + tip(19.5, 16, 2.6) + FOUR);
+    const ZOOM = icon(tip(12, 20) + tip(20, 12) + '<path d="M8.5 23.5 4 28m0-5v5h5M23.5 8.5 28 4m-5 0h5v5"/>');
+    const TURN = icon(tip(16, 16, 3.5) + '<path d="M10 16H3m4-4-4 4 4 4M22 16h7m-4-4 4 4-4 4"/>');
+    const TILT = icon(tip(16, 16, 3.5) + '<path d="M16 10V3m-4 4 4-4 4 4M16 22v7m-4-4 4 4 4-4"/>');
+    const rows = matchMedia('(pointer:coarse)').matches
+        ? [[TURN, 'Turn', 'Drag one finger sideways'], [TILT, 'Tilt', 'Drag one finger up or down'], [MOVE2, 'Move', 'Drag two fingers together'], [ZOOM, 'Zoom', 'Pinch two fingers']]
+        : [[MOVE, 'Move', 'Drag'], [ZOOM, 'Zoom', 'Scroll'], [TURN, 'Turn', 'Hold Shift and drag sideways'], [TILT, 'Tilt', 'Hold Shift and drag up or down']];
+    el.innerHTML = '<ul>' + rows.map(r => '<li>' + r[0] + '<span><b>' + r[1] + '</b>' + r[2] + '</span></li>').join('') + '</ul><button type="button" class="b" id="guideOk">Got it</button>';
+    /* Centred at the top of the part of the map that the panel leaves free. */
+    const place = () => {
+        const f = SITE.free();
+        el.style.top = f[1] + 10 + 'px';
+        el.style.left = (f[0] + f[2]) / 2 + 'px';
+        el.style.maxWidth = f[2] - f[0] - (SITE.phone() ? 20 : 64) + 'px'; /* on wide screens, clear of the button that hides the panel */
+    };
+    /* On a phone the panel covers half the map, so an open guide waits until the panel is closed. */
+    let open = false;
+    const draw = () => {
+        el.hidden = !open || SITE.phone() && !document.body.classList.contains('shut');
+        btn.setAttribute('aria-expanded', String(open));
+        if (!el.hidden) {
+            place();
+        }
+    };
+    btn.onclick = () => {
+        open = true;
+        draw();
+    };
+    SITE.$('guideOk').onclick = () => {
+        open = false;
+        draw();
+        btn.focus({ preventScroll: true });
+        try {
+            localStorage.setItem('atlas-guide', 'seen');
+        }
+        catch (e) { }
+    };
+    SITE.on('layout', draw);
+    let seen = null;
+    try {
+        seen = localStorage.getItem('atlas-guide');
+    }
+    catch (e) { }
+    if (!seen && matchMedia('(pointer:coarse)').matches) {
+        open = true;
+        draw();
+    }
+})();
 /* First note: what this is and how to move around. */
 SITE.note({ title: 'PAKISTAN', kind: 'Start here', facts: FACTS['PAKISTAN'], lead: NOTE_DETAILS['PAKISTAN'].description,
-    html: '<h3>Using this map</h3><ul>' + (matchMedia('(pointer:coarse)').matches ? '<li>Drag with one finger to turn the map</li><li>Use two fingers to move and zoom</li><li>Tap any name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Hold Shift and drag to turn the map</li><li>Click any name to read about it</li>') + '<li>Zoom in to see more names</li></ul><div class="acts"><button type="button" class="b main" id="s1">Browse every place</button><button type="button" class="b" id="s2">Take the quiz</button></div>',
+    html: '<h3>Using this map</h3><ul>' + (matchMedia('(pointer:coarse)').matches ? '<li>Drag with one finger to turn and tilt the map</li><li>Drag two fingers together to move it</li><li>Pinch with two fingers to zoom</li><li>Tap any name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Hold Shift and drag to turn the map</li><li>Click any name to read about it</li>') + '<li>Zoom in to see more names</li></ul><div class="acts"><button type="button" class="b main" id="s1">Browse every place</button><button type="button" class="b" id="s2">Take the quiz</button></div>',
     foot: 'Heights are exaggerated. Boundaries and features are approximate: this is a study aid, not a survey map.' });
 SITE.$('s1').onclick = () => SITE.open('explore');
 SITE.$('s2').onclick = () => SITE.open('quiz');
