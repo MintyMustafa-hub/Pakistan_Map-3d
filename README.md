@@ -15,4 +15,4 @@ Live site: https://pakistan3datlas.com/ (GitHub Pages, no build step)
 
 `tools/approved-geometry.json` holds the approved provinces, Kashmir and Line of Control shapes. Do not edit it.
 
-Map data: Natural Earth 1:10m (public domain); motorways and N-10 © OpenStreetMap contributors (ODbL); province boundaries from geoBoundaries PAK ADM1 (CC BY 4.0).
+Map data: Natural Earth 1:10m (public domain); motorways, N-10 and the QTTA road north of Kashgar © OpenStreetMap contributors (ODbL); the Trans-Afghan railway, CASA-1000 and TAPI join places named in the project documents (listed in `tools/build_traderoutes_data.py`) and are not surveyed lines; province boundaries from geoBoundaries PAK ADM1 (CC BY 4.0).

@@ -72,7 +72,7 @@ const SITE = (() => {
   addEventListener('resize', () => fire('layout'));
 
   /* ---- names ---- */
-  const KEEP = {'LOC': 1, 'U.A.E.': 1, 'CPEC': 1, 'UAE': 'United Arab Emirates'};
+  const KEEP = {'LOC': 1, 'QTTA': 1, 'CASA-1000': 1, 'U.A.E.': 1, 'CPEC': 1, 'UAE': 'United Arab Emirates'};
   const nice = t => KEEP[t] ? (KEEP[t] === 1 ? t : KEEP[t]) : t === t.toUpperCase() && /[A-Z]{3}/.test(t) ? t.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase()).replace(/ Of /g, ' of ') : t;
   const URDU = {Pakistan: 'پاکستان', Punjab: 'پنجاب', Sindh: 'سندھ', Balochistan: 'بلوچستان', 'Khyber Pakhtunkhwa': 'خیبر پختونخوا', 'Gilgit-Baltistan': 'گلگت بلتستان', Kashmir: 'کشمیر', Islamabad: 'اسلام آباد', Karachi: 'کراچی', Lahore: 'لاہور', Quetta: 'کوئٹہ', Peshawar: 'پشاور', Gilgit: 'گلگت', Muzaffarabad: 'مظفر آباد', Hyderabad: 'حیدرآباد', Multan: 'ملتان', Faisalabad: 'فیصل آباد', Gwadar: 'گوادر', Rawalpindi: 'راولپنڈی', Sialkot: 'سیالکوٹ', Sukkur: 'سکھر',
     Indus: 'دریائے سندھ', Jhelum: 'دریائے جہلم', Chenab: 'دریائے چناب', Ravi: 'دریائے راوی', Sutlej: 'دریائے ستلج', Beas: 'دریائے بیاس', 'Swat R.': 'دریائے سوات', 'Kabul R.': 'دریائے کابل', Panjnad: 'پنجند',
