@@ -7,7 +7,8 @@ Writes  ../data/traderoutes-geo.js
 Run     python3 build_traderoutes_data.py <folder with the ne_10m_*.geojson files>     (needs: pip install shapely)
 
 Road and rail lines are traced through the real Natural Earth network between the towns listed in
-LINES. Motorways and the N-10 are missing there and come from osm-motorways.json. Sea routes are illustrative and are checked not to cross land.
+LINES. Motorways and the N-10 are missing there and come from osm-motorways.json, and the QTTA road north of Kashgar from osm-qtta.json.
+Sea routes are illustrative and are checked not to cross land. The Trans-Afghan railway, CASA-1000 and TAPI join published places (see PROJECTS).
 """
 import heapq, json, math, os, sys
 import shapely
@@ -135,6 +136,27 @@ for key, kind, net, stops in LINES:
 for k, c in json.load(open(os.path.join(HERE, 'osm-motorways.json')))['lines'].items():
     lines[k] = [[round(x, 3), round(y, 3)] for x, y in LineString(c).simplify(0.008).coords]
 lines['m14'] = [lines['cpecN'][-1], *lines['m14'], lines['cpecW'][0]]
+lines['qtta'] = [lines['cpecN'][0], *[[round(x, 3), round(y, 3)] for x, y in LineString(json.load(open(os.path.join(HERE, 'osm-qtta.json')))['lines']['qtta']).simplify(0.008).coords]]
+
+# ---------- planned railway and energy lines ----------
+# No surveyed centreline of these is published in usable form, so they are straight links between places that the project documents name.
+#   Trans-Afghan railway: Termez, Naibabad, Maidan Shahr, Logar, Kharlachi (framework agreement of 17 July 2025). Hairatan-Naibabad already runs.
+#   CASA-1000: World Bank / DABS environmental assessment (provinces and districts of Lots 1-3) and casa-1000.org (converter stations, 500 kV line).
+#   TAPI: in Afghanistan beside the Herat-Kandahar highway, so that part is traced on the road; in Pakistan through the construction camps listed by
+#   kilometre in ADB document 52167-001 (Table 2-5), which lie close to the pipeline.
+hk, _ = trace(road, [(62.2, 34.34), (65.7, 31.6)])
+PROJECTS = {
+    'uapBuilt': [[67.28, 37.22], [67.417, 37.217], [67.39, 36.792]],
+    'uap': [[67.39, 36.792], [68.87, 34.397], [69.03, 33.995], [69.917, 33.824]],
+    'casaAC': [[73.0, 40.943], [73.18, 40.85], [73.14, 40.7], [72.79, 40.5], [72.13, 40.24], [71.72, 40.12], [71.35, 40.16], [71.1, 40.19], [70.92, 40.2], [70.82, 40.06], [69.62, 40.29]],   # keeps to Kyrgyzstan and Tajikistan
+    'casaTj': [[69.058, 38.045], [68.638, 37.176]],
+    'casa': [[68.638, 37.176], [68.868, 36.729], [69.428, 35.532], [69.52, 35.31], [69.679, 34.797], [69.76, 34.59], [70.36, 34.28], [70.98, 34.05], [71.975, 34.015]],
+    'tapiBuilt': [[62.35, 37.2], [62.324, 35.275], hk[0]],
+    'tapi': [*LineString(hk).simplify(0.008).coords, [66.6, 30.95], [66.6, 30.8], [66.983, 30.5], [67.45, 30.55], [68.017, 30.5], [68.6, 30.317], [69.233, 30.45], [69.717, 30.467], [70.05, 30.267],
+             [70.45, 30.133], [70.85, 30.067], [71.317, 30.067], [71.75, 30.083], [72.3, 30.2], [72.933, 30.2], [73.617, 30.333], [73.867, 30.33], [74.025, 30.403]],
+}
+for k, p in PROJECTS.items():
+    lines[k] = [[round(x, 3), round(y, 3)] for x, y in p]
 
 # ---------- sea routes (illustrative) ----------
 SEA = {
@@ -162,6 +184,6 @@ geo.update(countries=countries, lines=lines)
 os.makedirs(os.path.join(HERE, '..', 'data'), exist_ok=True)
 out = os.path.join(HERE, '..', 'data', 'traderoutes-geo.js')
 with open(out, 'w') as fh:
-    fh.write('/* Built by tools/build_traderoutes_data.py. Countries, roads and railways: Natural Earth 1:10m (public domain). Motorways and N-10: OpenStreetMap contributors (ODbL).\n'
+    fh.write('/* Built by tools/build_traderoutes_data.py. Countries, roads and railways: Natural Earth 1:10m (public domain). Motorways, N-10 and QTTA: OpenStreetMap contributors (ODbL).\n'
              '   Provinces, Kashmir and the Line of Control: the approved atlas geometry, unchanged. */\nconst GEO = ' + json.dumps(geo, separators=(',', ':'), ensure_ascii=False) + ';\n')
 print(len(countries), 'countries,', npts, 'points,', os.path.getsize(out) // 1024, 'KB')

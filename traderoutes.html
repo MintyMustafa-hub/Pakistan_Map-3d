@@ -15,7 +15,7 @@
 <body>
 <div id="cv"><svg id="svg" role="img" aria-label="Map of Pakistan and regional trade routes"></svg></div>
 <section class="sr"><h1>Pakistan Atlas — trade routes</h1>
-<p>An interactive 2D map for Pakistan Studies. Pan and zoom a regional map of Pakistan, neighbouring countries, the Arabian Sea, the Gulf of Oman, the Strait of Hormuz and the Persian Gulf. The China–Pakistan Economic Corridor is drawn along its real road alignment from Kashgar to Gwadar. Maritime lines are illustrative corridors, not ship tracks. Tap a port, route or label for notes. Country outlines are Natural Earth 1:50m (public domain). Provincial boundaries and the Line of Control come from this atlas’s existing geographic data.</p>
+<p>An interactive 2D map for Pakistan Studies. Pan and zoom a regional map of Pakistan, neighbouring countries, the Arabian Sea, the Gulf of Oman, the Strait of Hormuz and the Persian Gulf. The China–Pakistan Economic Corridor is drawn along its real road alignment from Kashgar to Gwadar. The QTTA road to Almaty, the planned Trans-Afghan railway, the CASA-1000 electricity line and the TAPI gas pipeline are also shown, each marked as built, being built or planned. Maritime lines are illustrative corridors, not ship tracks. Tap a port, route or label for notes. Country outlines are Natural Earth 1:50m (public domain). Provincial boundaries and the Line of Control come from this atlas’s existing geographic data.</p>
 </section>
 <div id="lab"></div>
 <header id="hdr">
@@ -54,8 +54,8 @@ const svg = document.getElementById('svg');
 const NS = 'http://www.w3.org/2000/svg';
 let view = {x: 0, y: 0, k: 1}, touched = false;
 
-const on = {countries:1, provinces:1, loc:1, cpec:1, road:1, rail:1, sea:1, ports:1, places:1};
-const ROUTE_KEYS = ['cpec', 'road', 'rail', 'sea'], anyRoute = () => ROUTE_KEYS.some(k => on[k]);
+const on = {countries:1, provinces:1, loc:1, cpec:1, road:1, rail:1, energy:1, sea:1, ports:1, places:1};
+const ROUTE_KEYS = ['cpec', 'road', 'rail', 'energy', 'sea'], anyRoute = () => ROUTE_KEYS.some(k => on[k]);
 
 function el(name, attrs, parent) {
   const n = document.createElementNS(NS, name);
@@ -90,6 +90,7 @@ const gProv = el('g', {id:'gProv'}, viewport);
 const gIok = el('g', {id:'gIok'}, viewport);
 const gLoc = el('g', {id:'gLoc'}, viewport);
 const gSeaR = el('g', {id:'gSeaR'}, viewport);
+const gEnergy = el('g', {id:'gEnergy'}, viewport);
 const gLandR = el('g', {id:'gLandR'}, viewport);
 const gRail = el('g', {id:'gRail'}, viewport);
 const gCpec = el('g', {id:'gCpec'}, viewport);
@@ -188,6 +189,15 @@ route(gLandR, ['n40'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Q
 route(gLandR, ['torkham', 'chaman'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'Afghan border roads'});
 route(gRail, ['ml1'], {color:'var(--rail)', width:5, rail:1, note:'Main Line 1 (ML-1)'});
 route(gRail, ['ml3'], {color:'var(--rail)', width:5, rail:1, note:'Quetta–Taftan railway (ML-3)'});
+route(gLandR, ['qtta'], {color:'var(--landroute)', width:2.4, dash:'7 4', note:'QTTA'});
+/* Projects. Dots mean planned, dashes being built, a full line built (railways that run keep their cross-ties). */
+const PLANNED = '0.1 6.5', BUILDING = '10 6';
+route(gRail, ['uapBuilt'], {color:'var(--rail)', width:5, rail:1, note:'Trans-Afghan railway'});
+route(gRail, ['uap'], {color:'var(--rail)', width:3.6, dash:PLANNED, note:'Trans-Afghan railway'});
+route(gEnergy, ['casaAC', 'casaTj'], {color:'var(--energy)', width:2.8, note:'CASA-1000'});
+route(gEnergy, ['casa'], {color:'var(--energy)', width:2.8, dash:BUILDING, note:'CASA-1000'});
+route(gEnergy, ['tapiBuilt'], {color:'var(--energy)', width:2.8, note:'TAPI pipeline'});
+route(gEnergy, ['tapi'], {color:'var(--energy)', width:3.6, dash:PLANNED, note:'TAPI pipeline'});
 route(gCpec, ['cpecN', 'm14', 'cpecW'], CPEC);
 
 /* Direction arrows on the sea routes keep the same size on screen at every zoom (scaled in apply). */
@@ -230,7 +240,7 @@ const LABEL_Z = {
   // medium: regional detail
   'KAZAKHSTAN':1.35, 'UZBEKISTAN':1.35, 'TURKMENISTAN':1.35, 'TAJIKISTAN':1.35, 'KYRGYZSTAN':1.35, 'OMAN':1.35, 'SAUDI ARABIA':1.35,
   'PERSIAN GULF':1.35, 'GULF OF OMAN':1.35, 'STRAIT OF HORMUZ':1.35, 'KASHGAR':1.35, 'KARACHI PORT':1.35, 'PORT QASIM':1.35,
-  'CPEC':1.35, 'MARITIME ROUTE':1.35, 'N-5':2, 'ML-1':2, 'M-2':2.4, 'M-3':2.4, 'M-4':2.4, 'M-5':2.4, 'M-9':2.4, 'M-14':2.4, 'N-10':2.4,
+  'CPEC':1.35, 'TRANS-AFGHAN RAILWAY':1.35, 'QTTA':1.35, 'CASA-1000':1.35, 'TAPI':1.35, 'MARITIME ROUTE':1.35, 'N-5':2, 'ML-1':2, 'M-2':2.4, 'M-3':2.4, 'M-4':2.4, 'M-5':2.4, 'M-9':2.4, 'M-14':2.4, 'N-10':2.4,
   'SUEZ CANAL':0, 'BAB-EL-MANDEB':0, 'STRAIT OF MALACCA':0,
   'RED SEA':0, 'BAY OF BENGAL':0, 'CASPIAN SEA':0, 'INDIAN OCEAN':0, 'SOUTH CHINA SEA':0,
   'ISLAMABAD':1.8, 'PUNJAB':1.8, 'SINDH':1.8, 'BALOCHISTAN':1.8, 'KHYBER PAKHTUNKHWA':1.8,
@@ -282,6 +292,10 @@ const PLACES = [
   ['N-10', 64.6, 25.5, 'road', 'Makran Coastal Highway', 3],
   ['N-5', 70.2, 28.0, 'road', 'N-5 highway', 2],
   ['ML-1', 72.4, 30.35, 'rail', 'Main Line 1 (ML-1)', 2],
+  ['QTTA', 75.75, 41.85, 'road', 'QTTA', 2],
+  ['TRANS-AFGHAN RAILWAY', 68.1, 35.65, 'rail', 'Trans-Afghan railway', 2],
+  ['CASA-1000', 69.15, 36.15, 'energy', 'CASA-1000', 2],
+  ['TAPI', 63.1, 32.75, 'energy', 'TAPI pipeline', 2],
   ['SUEZ CANAL', 32.55, 31.1, 'ports', 'Suez Canal', 2],
   ['BAB-EL-MANDEB', 43.3, 11.3, 'ports', 'Bab-el-Mandeb', 2],
   ['STRAIT OF MALACCA', 97.6, 1.6, 'ports', 'Strait of Malacca', 2],
@@ -305,6 +319,13 @@ const ZM = 1.4, ZC = 2.4, ZD = 3.0;
 ].forEach(p => addLabel({t:p[0], lon:p[1], lat:p[2], cat:'cpec', tier:4, note:'CPEC', cls:'stop', z:ZD, pri:50}));
 [['Nushki',66.02,29.55,'Quetta–Taftan'],['Dalbandin',64.4,28.89,'Quetta–Taftan'],['Taftan',61.58,28.95,'Quetta–Taftan'],['Chaman',66.45,30.92,'Afghan border roads'],['Torkham',71.09,34.12,'Afghan border roads'],['Sukkur',68.86,27.7,'N-5 highway']
 ].forEach(p => addLabel({t:p[0], lon:p[1], lat:p[2], cat:'road', tier:4, note:p[3], cls:'stop', z:ZD, pri:50}));
+
+/* Ends and stops of the projects. */
+[['Almaty',76.91,43.25,'road','QTTA',1.35],['Bishkek',74.6,42.87,'road','QTTA',1.35],['Naryn',75.99,41.43,'road','QTTA',ZD],['Torugart Pass',75.39,40.55,'road','QTTA',ZC],
+ ['Termez',67.28,37.22,'rail','Trans-Afghan railway',ZC],['Naibabad',67.39,36.79,'rail','Trans-Afghan railway',ZD],['Kharlachi',69.92,33.82,'rail','Trans-Afghan railway',ZC],
+ ['Datka',73.0,40.94,'energy','CASA-1000',ZC],['Khujand',69.62,40.29,'energy','CASA-1000',ZC],['Sangtuda',69.06,38.05,'energy','CASA-1000',ZC],['Nowshera',71.975,34.015,'energy','CASA-1000',ZD],
+ ['Galkynysh gas field',62.35,37.2,'energy','TAPI pipeline',ZC],['Herat',62.2,34.34,'energy','TAPI pipeline',1.8],['Fazilka',74.03,30.4,'energy','TAPI pipeline',ZC]
+].forEach(p => addLabel({t:p[0], lon:p[1], lat:p[2], cat:p[3], tier:4, note:p[4], cls:'stop', z:p[5], pri:45}));
 
 function labelOn(l) {
   if (l.cat === 'countries') return !!on.countries;
@@ -665,6 +686,10 @@ const FACTS = {
 'Afghan border roads':[['Drawn as','The real road alignment, from Natural Earth data'],['North','Peshawar, Torkham, Kabul'],['South','Quetta, Chaman, Kandahar'],['Status','The roads exist, but the crossings open and close with relations between the two countries']],
 'Main Line 1 (ML-1)':[['Drawn as','The real railway alignment, from Natural Earth data'],['Places','Karachi, Hyderabad, Rohri, Multan, Lahore, Rawalpindi, Peshawar'],['Length','About 1,687 km']],
 'Quetta–Taftan railway (ML-3)':[['Drawn as','The real railway alignment, from Natural Earth data'],['Places','Rohri, Jacobabad, Sibi, Quetta, Dalbandin, Taftan, Zahedan'],['Upgrade','Rohri–Taftan (996 km) approved July 2026, completion planned for 2033']],
+'QTTA':[['Full name','Quadrilateral Traffic in Transit Agreement'],['Members','Pakistan, China, Kyrgyzstan and Kazakhstan'],['Kind','An agreement on trucks using existing roads, not a new road'],['Signed','March 1995; in force from 2004'],['Route','Karachi, Rawalpindi, Khunjerab Pass, Kashgar, Torugart Pass, Bishkek, Almaty: about 3,710 km'],['Drawn as','The real road from Kashgar to Almaty, from OpenStreetMap data (December 2026). South of Kashgar it shares the Karakoram Highway (CPEC line) and the N-5'],['Status (2026)','In use on a small scale. The first Lahore–Almaty trucks under the TIR customs system ran in 2023, and a Kyrgyz truck reached Sost in April 2026']],
+'Trans-Afghan railway':[['Status (2026)','Planned. The feasibility study is under way and no track has been laid between Naibabad and Pakistan'],['Agreement','Uzbekistan, Afghanistan and Pakistan, 17 July 2025'],['Route','Termez, Hairatan, Naibabad, Maidan Shahr, Logar, Kharlachi (Kurram)'],['Already running','Hairatan to Naibabad and Mazar-i-Sharif, about 75 km'],['Drawn as','Dots: straight links between the places named in the agreement. The exact line has not been surveyed'],['Length','About 573 km (Wikipedia)'],['Cost','Estimates run from 4.8 to about 7 billion US dollars']],
+'CASA-1000':[['Kind','Electricity line, not a road or railway'],['Route','Kyrgyzstan, Tajikistan, Afghanistan and Pakistan, ending at Nowshera'],['Capacity','1,300 MW: 1,000 MW for Pakistan and 300 MW for Afghanistan'],['Built (full line)','The Datka–Khujand line in Kyrgyzstan and Tajikistan, switched on in March 2025, and the Tajik end at Sangtuda'],['Being built (dashes)','Afghanistan, with its three sections 76% to 88% done (September 2026), and Pakistan, about 90% done'],['Expected start','May 2028'],['Drawn as','Straight links between places named in the project documents, not the position of each tower. Power crosses Tajikistan on its own grid, so there is a gap between Khujand and Sangtuda']],
+'TAPI pipeline':[['Kind','Natural gas pipeline, not a road or railway'],['Full name','Turkmenistan–Afghanistan–Pakistan–India'],['Length','About 1,814 km, with about 826 km in Pakistan'],['Planned capacity','About 33 billion cubic metres of gas a year'],['Built (full line)','Turkmenistan to Herat: pipe-laying was reported complete in December 2026, with gas expected in early 2027'],['Planned (dots)','Herat, Kandahar, north of Quetta, south of Multan, Fazilka in India'],['Drawn as','The general route: beside the Herat–Kandahar highway, then through the construction camps listed in the project’s environmental study (Asian Development Bank)']],
 'Quetta–Taftan':[['Drawn as','The real road alignment (N-40), from Natural Earth data'],['Places','Quetta, Nushki, Dalbandin, Taftan, Zahedan'],['Taftan','28.948° N, 61.584° E (Wikipedia)'],['What it is','The road approach to the Pakistan–Iran crossing. The railway runs beside it']],
 'ARABIAN SEA':[['Coast','Pakistan’s coastline, ≈ 1,046 km (atlas figure)'],['Ports','Karachi, Port Qasim, Gwadar']],
 'Persian Gulf':[['Outlet','Strait of Hormuz, the only way out by sea']],
@@ -687,6 +712,10 @@ const FACTS = {
 'Ideology chart':[['Kind','A study sketch of ideas. Not a law, a map, or a causal proof.']]
 };
 const NOTE_DETAILS = {
+'QTTA':{description:'The QTTA lets trucks travel between Pakistan and Central Asia through western China, on the Karakoram Highway and the Torugart Pass.', significance:'It reaches Kyrgyzstan and Kazakhstan without crossing Afghanistan. The cost is a longer road over very high passes, where snow and landslides can stop traffic. Sources: CAREC, IRU (November 2023), Sputnik (April 2026).'},
+'Trans-Afghan railway':{description:'This proposed railway would join Uzbekistan’s network with Pakistan’s by way of Afghanistan. It is also called the Uzbekistan–Afghanistan–Pakistan (UAP) railway or the Kabul Corridor.', significance:'It would give landlocked Central Asia a short way to Pakistan’s seaports. Mountains, money, security and relations between Pakistan and Afghanistan all stand in the way, so describe it as a plan. Sources: Jamestown Foundation (June 2026), BRICS Transport (July 2026).'},
+'CASA-1000':{description:'CASA-1000 is meant to carry spare summer hydropower from Kyrgyzstan and Tajikistan to Afghanistan and Pakistan.', significance:'Pakistan needs most power in summer, when Central Asian rivers run high. In December 2026 Pakistan’s planning ministry found its share not financially viable as a power line alone; the Power Division defends it on energy security grounds. Sources: casa-1000.org, World Bank, The Nation (14 December 2026), INP.'},
+'TAPI pipeline':{description:'TAPI is planned to carry gas from the Galkynysh field in Turkmenistan through Afghanistan to Pakistan and India.', significance:'It could give Pakistan a new source of gas and transit fees. Only the part as far as Herat has been laid, and the rest has no firm date. Sources: Pajhwok (November and December 2026), Asian Development Bank.'},
 'Motorways':{description:'Pakistan’s motorways are fast, limited-access roads that link Peshawar, Islamabad, Lahore, Faisalabad, Multan, Sukkur, Hyderabad and Karachi.', significance:'They carry goods between the northern cities and the ports. The M-5 was built as part of CPEC.'},
 'Makran Coastal Highway':{description:'The N-10 follows the Arabian Sea coast of Balochistan and joins Gwadar with Karachi.', significance:'It gives Gwadar Port a direct road to Pakistan’s largest city and its two older ports.'},
 'Quetta–Taftan railway (ML-3)':{description:'The railway from Rohri through Sibi and Quetta to Taftan continues to Zahedan in Iran.', significance:'It is Pakistan’s rail link with Iran. The approved upgrade is meant to carry minerals from Reko Diq. Source: Profit, 8 July 2026.'},
@@ -702,12 +731,12 @@ const NOTE_DETAILS = {
 'CHINA':{description:'China borders Pakistan in the high Karakoram. Kashgar, in Xinjiang, is the northern end of the corridor on this map.', significance:'The Khunjerab Pass and the Karakoram Highway connect northern Pakistan with Xinjiang, and from there with the rest of China.'},
 'RUSSIA':{description:'Russia lies north of Kazakhstan and the Caucasus and stretches across northern Asia to the Pacific.', significance:'It shares no border with Pakistan. Trade by land has to cross Central Asia and Afghanistan, or Iran. No single Russia–Pakistan line is drawn here.'},
 'IRAN':{description:'Iran borders Pakistan to the west, along Balochistan.', significance:'The frontier crosses an arid region. Taftan is the main road and rail crossing: the N-40 highway and the ML-3 railway both lead there from Quetta and continue to Zahedan.'},
-'AFGHANISTAN':{description:'Afghanistan is a landlocked country west and north-west of Pakistan.', significance:'The mountainous frontier includes the Durand Line. The Wakhan Corridor separates Pakistan from Tajikistan. Two roads are drawn: through Torkham to Kabul, and through Chaman to Kandahar.'},
-'KAZAKHSTAN':{description:'Kazakhstan is the largest Central Asian state, north of Uzbekistan and Kyrgyzstan, and south of Russia.', significance:'It is landlocked. Routes from Pakistan toward Kazakhstan would have to cross other countries. None is drawn beyond the corridor already shown.'},
-'UZBEKISTAN':{description:'Uzbekistan is a landlocked Central Asian country north of Afghanistan.', significance:'It is part of the regional setting of this map. No bilateral corridor is invented here.'},
-'TURKMENISTAN':{description:'Turkmenistan lies north of Iran and Afghanistan, east of the Caspian Sea.', significance:'It is shown as geographic context. The Caspian appears as water because it is not land.'},
-'TAJIKISTAN':{description:'Tajikistan is a mountainous Central Asian country. Afghanistan’s Wakhan Corridor lies between it and Pakistan.', significance:'Pakistan and Tajikistan do not share a border. The map does not invent one.'},
-'KYRGYZSTAN':{description:'Kyrgyzstan is a landlocked, mountainous country east of Uzbekistan and west of China.', significance:'Shown as part of Central Asia. No route is drawn through it.'},
+'AFGHANISTAN':{description:'Afghanistan is a landlocked country west and north-west of Pakistan.', significance:'The mountainous frontier includes the Durand Line. The Wakhan Corridor separates Pakistan from Tajikistan. Two roads are drawn: through Torkham to Kabul, and through Chaman to Kandahar. The planned Trans-Afghan railway, CASA-1000 and TAPI would all cross the country.'},
+'KAZAKHSTAN':{description:'Kazakhstan is the largest Central Asian state, north of Uzbekistan and Kyrgyzstan, and south of Russia.', significance:'It is landlocked. Routes from Pakistan toward Kazakhstan would have to cross other countries. The QTTA road through China and Kyrgyzstan ends here, at Almaty.'},
+'UZBEKISTAN':{description:'Uzbekistan is a landlocked Central Asian country north of Afghanistan.', significance:'The planned Trans-Afghan railway would start at Termez, on its southern border.'},
+'TURKMENISTAN':{description:'Turkmenistan lies north of Iran and Afghanistan, east of the Caspian Sea.', significance:'The TAPI gas pipeline starts here, at the Galkynysh field. The Caspian appears as water because it is not land.'},
+'TAJIKISTAN':{description:'Tajikistan is a mountainous Central Asian country. Afghanistan’s Wakhan Corridor lies between it and Pakistan.', significance:'Pakistan and Tajikistan do not share a border. The CASA-1000 electricity line would link them through Afghanistan.'},
+'KYRGYZSTAN':{description:'Kyrgyzstan is a landlocked, mountainous country east of Uzbekistan and west of China.', significance:'The QTTA road crosses it from the Torugart Pass to Bishkek, and the CASA-1000 electricity line starts near Jalal-Abad.'},
 'OMAN':{description:'Oman occupies the south-east of the Arabian Peninsula, including the Musandam peninsula on the Strait of Hormuz.', significance:'Ships leaving the Persian Gulf pass between Iran and Musandam, then along the Gulf of Oman toward the Arabian Sea.'},
 'UAE':{description:'The United Arab Emirates lies on the southern shore of the Persian Gulf.', significance:'Included so the Gulf is bounded by real coastlines rather than an empty shape.'},
 'SAUDI ARABIA':{description:'Saudi Arabia fills most of the Arabian Peninsula, between the Persian Gulf and the Red Sea.', significance:'It has coasts on two of the seas used by the routes on this map.'},
@@ -755,7 +784,7 @@ const WIKI = {
 'Punjab':'Punjab, Pakistan','Sindh':'Sindh','Balochistan':'Balochistan, Pakistan','Khyber Pakhtunkhwa':'Khyber Pakhtunkhwa',
 'Gilgit-Baltistan':'Gilgit-Baltistan','Islamabad':'Islamabad','Kashmir':'Kashmir_conflict','Line of Control (LOC)':'Line of Control',
 'Gwadar Port':'Gwadar Port','Karachi Port':'Port of Karachi','Port Qasim':'Port Qasim','Kashgar':'Kashgar',
-'Strait of Hormuz':'Strait of Hormuz','CPEC':'China–Pakistan Economic Corridor','Maritime route':'Arabian Sea','Ocean links':'Sea lane','Suez Canal':'Suez Canal','Bab-el-Mandeb':'Bab-el-Mandeb','Strait of Malacca':'Strait of Malacca','N-5 highway':'N-5 National Highway','Motorways':'Motorways of Pakistan','Makran Coastal Highway':'Makran Coastal Highway','Afghan border roads':'Durand Line','Main Line 1 (ML-1)':'Karachi–Peshawar Railway Line','Quetta–Taftan railway (ML-3)':'Quetta–Taftan Railway Line',
+'Strait of Hormuz':'Strait of Hormuz','CPEC':'China–Pakistan Economic Corridor','QTTA':'Quadrilateral Traffic in Transit Agreement','Trans-Afghan railway':'Uzbekistan–Afghanistan–Pakistan Railway Project','CASA-1000':'CASA-1000','TAPI pipeline':'Turkmenistan–Afghanistan–Pakistan–India Pipeline','Maritime route':'Arabian Sea','Ocean links':'Sea lane','Suez Canal':'Suez Canal','Bab-el-Mandeb':'Bab-el-Mandeb','Strait of Malacca':'Strait of Malacca','N-5 highway':'N-5 National Highway','Motorways':'Motorways of Pakistan','Makran Coastal Highway':'Makran Coastal Highway','Afghan border roads':'Durand Line','Main Line 1 (ML-1)':'Karachi–Peshawar Railway Line','Quetta–Taftan railway (ML-3)':'Quetta–Taftan Railway Line',
 'Quetta–Taftan':'Taftan, Balochistan','Persian Gulf':'Persian Gulf','Gulf of Oman':'Gulf of Oman','ARABIAN SEA':'Arabian Sea',
 'Strategic location':'Pakistan','Lahore':'Lahore','Peshawar':'Peshawar','Quetta':'Quetta','Gilgit':'Gilgit','Multan':'Multan','Faisalabad':'Faisalabad','Hyderabad':'Hyderabad, Sindh','Kabul':'Kabul','Kandahar':'Kandahar','New Delhi':'New Delhi','Zahedan':'Zahedan','Bandar Abbas':'Bandar Abbas','Resources and trade':'Economy of Pakistan','Fortress of Islam':'Two-Nation Theory','Ideology chart':'Two-Nation Theory'
 };
@@ -766,8 +795,8 @@ const NOTES = FACTS;
 const TOPICS = ['Strategic location', 'Resources and trade', 'Ocean links', 'Fortress of Islam', 'Ideology chart'];
 const TOPIC_NAMES = {'Strategic location':'Pakistan’s strategic location', 'Ocean links':'Comparing sea and land routes', 'Ideology chart':'Ideology flowchart'};
 const ROUTE_LINES = {'CPEC':['cpecN','m14','cpecW'], 'Motorways':['m1','m2','m3','m4','m5','m9'], 'N-5 highway':['n5'], 'Quetta–Taftan':['n40'], 'Makran Coastal Highway':['n10'], 'Afghan border roads':['torkham','chaman'],
-  'Main Line 1 (ML-1)':['ml1'], 'Quetta–Taftan railway (ML-3)':['ml3'], 'Maritime route':['sea_gulf','sea_karachi','sea_qasim'], 'Ocean links':['sea_suez','sea_malacca']};
-const ROUTE_KIND = {'CPEC':'cpec', 'Main Line 1 (ML-1)':'rail', 'Quetta–Taftan railway (ML-3)':'rail', 'Maritime route':'sea', 'Ocean links':'sea'};
+  'Main Line 1 (ML-1)':['ml1'], 'Quetta–Taftan railway (ML-3)':['ml3'], 'QTTA':['cpecN','qtta'], 'Trans-Afghan railway':['uapBuilt','uap'], 'CASA-1000':['casaAC','casaTj','casa'], 'TAPI pipeline':['tapiBuilt','tapi'], 'Maritime route':['sea_gulf','sea_karachi','sea_qasim'], 'Ocean links':['sea_suez','sea_malacca']};
+const ROUTE_KIND = {'CPEC':'cpec', 'Main Line 1 (ML-1)':'rail', 'Quetta–Taftan railway (ML-3)':'rail', 'Trans-Afghan railway':'rail', 'CASA-1000':'energy', 'TAPI pipeline':'energy', 'Maritime route':'sea', 'Ocean links':'sea'};
 const item = (t, sub) => ({t, sub, note:t});
 const GROUPS = [
   ['Study topics', TOPICS.map(t => ({t:TOPIC_NAMES[t] || t, note:t}))],
@@ -809,7 +838,7 @@ SITE.index(GROUPS, i => { show({t:i.note}); goTo(i.note); });
 SITE.$('about').onclick = () => {
     SITE.$('navDrop').hidden = true;
     SITE.open('notes');
-    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Motorways and the N-10: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
+    SITE.note({ title: 'About this atlas', kind: 'Pakistan 3D Atlas', lead: 'A free study aid for Pakistan Studies.', html: '<h3>How accurate is it?</h3><p>The maps are for learning, not surveying. On the relief map, heights are exaggerated and rivers, deserts and forests are simplified. Sea routes are illustrative. Border lengths and areas follow this atlas’s own course figures.</p><h3>Disputed areas</h3><p>The Line of Control in Kashmir is drawn as a dashed line because it is not an international border. Notes on Kashmir say whose definitions they use.</p><h3>Sources</h3><ul><li>Country outlines, roads and railways: Natural Earth 1:10m, public domain</li><li>Province outlines: geoBoundaries PAK ADM1, CC BY 4.0</li><li>Trans-Afghan railway, CASA-1000 and TAPI: general routes joined from places named in World Bank, Asian Development Bank and project documents, not surveyed lines</li><li>Motorways, the N-10 and the QTTA road: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></li><li>Further reading: Wikipedia, linked from each note</li></ul><h3>Found a mistake?</h3><p>Use “Report a mistake” in the menu. Corrections are welcome.</p>' });
 };
 
 /* ---------- layers ---------- */
@@ -819,7 +848,13 @@ SITE.layers([
     {k:'cpec', label:'CPEC', line:SITE.line('var(--cpec)', 5, '10 4')},
     {k:'road', label:'Other main roads', line:SITE.line('var(--landroute)', 3, '6 3')},
     {k:'rail', label:'Railways', line:railSw},
+    {k:'energy', label:'Energy lines (power and gas)', line:SITE.line('var(--energy)', 3)},
     {k:'sea', label:'Sea routes (illustrative)', line:SITE.line('var(--sea-route)', 3.5, '7 5').replace('<path', '<rect width="28" height="18" rx="2" fill="var(--sea)"/><path')}
+  ]],
+  ['How far along is it?', [
+    {label:'Built', line:SITE.line('var(--energy)', 3)},
+    {label:'Being built', line:SITE.line('var(--energy)', 3, '7 4')},
+    {label:'Planned (energy, railway)', line:'<svg viewBox="0 0 28 18"><path d="M3 5h24" stroke="var(--energy)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 6.5"/><path d="M3 13h24" stroke="var(--rail)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 6.5"/></svg>'}
   ]],
   ['Names and borders', [
     {k:'countries', label:'Country names', line:SITE.line('var(--line)', 1.5)},
@@ -840,6 +875,7 @@ function sync() {
   gCpec.style.display = on.cpec ? '' : 'none';
   gSeaR.style.display = on.sea ? '' : 'none';
   gLandR.style.display = on.road ? '' : 'none';
+  gEnergy.style.display = on.energy ? '' : 'none';
   gRail.style.display = on.rail ? '' : 'none';
   gPorts.style.display = on.ports ? '' : 'none';
   routeBtn.textContent = anyRoute() ? 'Hide routes' : 'Show routes';
@@ -863,7 +899,7 @@ SITE.on('layout', () => {
 });
 SITE.on('fonts', () => { LB.forEach(l => l.w = 0); placeLabels(); });
 const COARSE = matchMedia('(pointer:coarse)').matches;
-show({t:'Strategic location', quiet:1, html:'<h3>Using this map</h3><ul>' + (COARSE ? '<li>Drag to move, pinch or double-tap to zoom</li><li>Tap a route, port or name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Click a route, port or name to read about it</li>') + '<li>Switch each kind of route on or off in Layers</li></ul>', foot:'Map data: Natural Earth; motorways and N-10 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'});
+show({t:'Strategic location', quiet:1, html:'<h3>Using this map</h3><ul>' + (COARSE ? '<li>Drag to move, pinch or double-tap to zoom</li><li>Tap a route, port or name to read about it</li>' : '<li>Drag to move, scroll to zoom</li><li>Click a route, port or name to read about it</li>') + '<li>Switch each kind of route on or off in Layers</li></ul>', foot:'Map data: Natural Earth; motorways, N-10 and QTTA <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'});
 
 setView('region');
 sync();
