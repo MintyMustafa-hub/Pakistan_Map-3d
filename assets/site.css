@@ -23,7 +23,7 @@ div#cv{background:var(--seaimg),var(--sea)}
 #frame{display:none;position:fixed;z-index:2;left:var(--f0,0);top:var(--f1,0);right:var(--f2,0);bottom:var(--f3,0);pointer-events:none}
 #svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #svg .hit{cursor:pointer}#svg *:focus{outline:none}
-#lab{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#lab{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .l{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:600 12px/1.25 var(--lf);color:var(--lab);
   text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 5px var(--halo)}
 .l.big{font-size:14px;letter-spacing:.09em}
