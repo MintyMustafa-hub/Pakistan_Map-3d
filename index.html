@@ -2031,7 +2031,7 @@ SITE.on('layout', () => {
         quizStart(quiz.topic);
     }
 });
-/* Controls guide: a small card over the map. It opens by itself on a touch screen's first visit, and from the Controls button at any time. Touching the map puts it away. */
+/* Controls guide: a small card over the map. It opens by itself on a touch screen's first visit, and from the Controls button at any time. It stays while the map is used, so the controls can be tried with it open. Only Got it closes it. */
 const guide = (() => {
     const el = SITE.$('guide');
     const btn = SITE.$('guideBtn');
@@ -2052,39 +2052,37 @@ const guide = (() => {
         el.style.left = (f[0] + f[2]) / 2 + 'px';
         el.style.maxWidth = f[2] - f[0] - (SITE.phone() ? 20 : 64) + 'px'; /* on wide screens, clear of the button that hides the panel */
     };
-    const set = open => {
-        el.hidden = !open;
+    /* On a phone the panel covers half the map, so an open guide waits until the panel is closed. */
+    let open = false;
+    const draw = () => {
+        el.hidden = !open || SITE.phone() && !document.body.classList.contains('shut');
         btn.setAttribute('aria-expanded', String(open));
-        if (open) {
+        if (!el.hidden) {
             place();
         }
-        else {
-            try {
-                localStorage.setItem('atlas-guide', 'seen');
-            }
-            catch (e) { }
-        }
     };
-    btn.onclick = () => set(el.hidden);
+    btn.onclick = () => {
+        open = true;
+        draw();
+    };
     SITE.$('guideOk').onclick = () => {
-        set(false);
+        open = false;
+        draw();
         btn.focus({ preventScroll: true });
-    };
-    cv.addEventListener('pointerdown', () => el.hidden || set(false));
-    addEventListener('keydown', e => e.key === 'Escape' && !el.hidden && set(false));
-    /* On a phone the panel covers half the map, so the guide makes way for it. */
-    SITE.on('layout', () => {
-        if (!el.hidden) {
-            SITE.phone() && !document.body.classList.contains('shut') ? set(false) : place();
+        try {
+            localStorage.setItem('atlas-guide', 'seen');
         }
-    });
+        catch (e) { }
+    };
+    SITE.on('layout', draw);
     let seen = null;
     try {
         seen = localStorage.getItem('atlas-guide');
     }
     catch (e) { }
     if (!seen && matchMedia('(pointer:coarse)').matches) {
-        set(true);
+        open = true;
+        draw();
     }
 })();
 /* First note: what this is and how to move around. */
