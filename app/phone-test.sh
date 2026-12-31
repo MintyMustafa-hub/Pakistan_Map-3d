@@ -4,7 +4,7 @@ sudo apt-get install -y -q imagemagick >/dev/null 2>&1
 shot() { sleep ${2:-4}; $A exec-out screencap -p > /tmp/$1.png; convert /tmp/$1.png -resize 360x -quality 60 /tmp/$1.jpg; echo "@@$1 $(base64 -w0 /tmp/$1.jpg)"; }
 top() { $A shell dumpsys activity activities | grep -m1 topResumedActivity; }
 tap() { $A shell input tap $1 $2; }
-$A shell wm size; $A shell dumpsys package com.google.android.webview | grep -m1 versionName
+tail -3 /tmp/emu.log; $A shell wm size; $A shell dumpsys package com.google.android.webview | grep -m1 versionName
 sleep 20; $A shell settings put global airplane_mode_on 1; $A shell cmd connectivity airplane-mode enable
 $A shell input keyevent 82
 $A install app/android/app/build/outputs/apk/release/app-release.apk

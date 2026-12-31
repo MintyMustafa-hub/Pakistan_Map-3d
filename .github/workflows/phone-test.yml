@@ -7,6 +7,8 @@ permissions:
 jobs:
   phone:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
     strategy:
       fail-fast: false
       matrix:
@@ -27,10 +29,12 @@ jobs:
       - name: Start phone
         run: |
           sudo chmod 666 /dev/kvm
+          mkdir -p $ANDROID_AVD_HOME
           S=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $S/sdkmanager "emulator" "platform-tools" "system-images;${{ matrix.image }};x86_64" >/dev/null 2>&1
           echo no | $S/avdmanager create avd -n t -k "system-images;${{ matrix.image }};x86_64" -d pixel_6
           nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
-          timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15; tail -25 /tmp/emu.log; pgrep -f qemu >/dev/null || exit 1
+          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Use the app
         run: bash app/phone-test.sh
