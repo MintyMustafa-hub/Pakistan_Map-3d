@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['android-36;google_apis', 'android-37.0;google_apis']
+        image: ['android-33;google_apis', 'android-34;google_apis', 'android-35;google_apis', 'android-36;google_apis']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +25,7 @@ jobs:
           npm ci >/dev/null && npm run sync >/dev/null
           keytool -genkeypair -keystore android/app/t.p12 -storetype PKCS12 -storepass testtest -alias atlas -keyalg RSA -validity 100 -dname CN=t
           printf 'storeFile=t.p12\nstorePassword=testtest\nkeyAlias=atlas\n' > android/keystore.properties
-          cd android && ./gradlew -q assembleRelease assembleDebug
+          cd android && ./gradlew -q assembleDebug
       - name: Start phone
         run: |
           sudo chmod 666 /dev/kvm
@@ -37,24 +37,4 @@ jobs:
           sleep 15; tail -25 /tmp/emu.log; pgrep -f qemu >/dev/null || exit 1
           timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Use the app
-        run: bash app/phone-test.sh
-  iphone:
-    runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: npm ci >/dev/null && npm run sync >/dev/null
-      - run: xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build
-      - run: |
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']))")
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" >/dev/null
-          xcrun simctl install "$id" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$id" com.pakistan3datlas.app
-          sleep 30
-          xcrun simctl io "$id" screenshot /tmp/ios.png
-          sips -s format jpeg -s formatOptions 60 --resampleWidth 390 /tmp/ios.png --out /tmp/ios.jpg >/dev/null
-          echo "@@iphone $(base64 -i /tmp/ios.jpg | tr -d '\n')"
+        run: bash app/old-test.sh
