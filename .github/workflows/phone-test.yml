@@ -25,7 +25,9 @@ jobs:
           npm ci >/dev/null && npm run sync >/dev/null
           keytool -genkeypair -keystore android/app/t.p12 -storetype PKCS12 -storepass testtest -alias atlas -keyalg RSA -validity 100 -dname CN=t
           printf 'storeFile=t.p12\nstorePassword=testtest\nkeyAlias=atlas\n' > android/keystore.properties
-          cd android && ./gradlew -q assembleDebug
+          (cd android && ./gradlew -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk /tmp/new.apk)
+          cp ../privacy.html /tmp/ && git fetch -q --depth 1 origin c50185372b67b3c2e6e43eac672f23a841789e4e && git checkout -q FETCH_HEAD -- src scripts && npm run sync >/dev/null
+          cd android && ./gradlew -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk /tmp/old.apk
       - name: Start phone
         run: |
           sudo chmod 666 /dev/kvm
