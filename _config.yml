@@ -1,0 +1,2 @@
+# GitHub Pages settings. The app's source is not part of the website, and its iOS project holds a link that stops the site from building.
+exclude: [app]
