@@ -13,13 +13,10 @@ $A logcat -c
 $A shell am start -W -n com.pakistan3datlas.app/.MainActivity
 at() { $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | grep -v 'bounds="\[0,0\]' | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
 go() { P=$(at "$1"); echo "tap $1 at $P"; [ -n "$P" ] && tap $P; }
-shot launch 15; go "Got it"; sleep 1
-go "Trade routes"; shot trade 1; $A shell input keyevent 4; shot back1 1; top
-go "Trade routes"; sleep 1; go "Themes"; sleep 1; go "Night"; shot tradenight 2
-$A shell input keyevent 4; sleep 1; go "Explore"; shot tradepanel 2; $A shell input keyevent 4; sleep 1; go "Relief map"; shot atlasnight 2; top
-go "Menu"; sleep 1; go "Privacy"; shot privacy 2; $A shell input keyevent 4; shot back2 1; top
-go "Trade routes"; sleep 1; go "Menu"; sleep 1; go "Report a mistake"; sleep 5; top
-$A shell am start -n com.pakistan3datlas.app/.MainActivity >/dev/null; sleep 2
-$A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; shot landscape 4; $A shell settings put system user_rotation 0; sleep 3
-$A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 2; top
-$A logcat -d | grep -iE 'FATAL|AndroidRuntime: (java|Caused)' | tail
+sleep 40; tap 540 759; shot launch 2
+tap 468 198; shot trade1 0; shot trade5 4; $A shell input keyevent 4; shot back1 1; top
+tap 468 198; sleep 3; tap 187 2259; shot panel2 2; shot panel8 6; $A shell input keyevent 4; sleep 3
+tap 903 198; sleep 3; tap 300 2010; sleep 3; $A shell input keyevent 4; shot tradenight 2
+$A shell input keyevent 4; shot atlasnight 2; top
+$A shell input keyevent 4; sleep 2; top
+$A shell am start -n com.pakistan3datlas.app/.MainActivity >/dev/null; shot reopened 3
