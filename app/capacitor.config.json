@@ -1,0 +1,9 @@
+{
+  "appId": "com.pakistan3datlas.app",
+  "appName": "Pakistan 3D Atlas",
+  "webDir": "www",
+  "backgroundColor": "#0b3b2e",
+  "plugins": {
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
+  }
+}
