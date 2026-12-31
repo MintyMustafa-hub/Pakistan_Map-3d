@@ -13,6 +13,7 @@ $A logcat -c
 $A shell am start -W -n com.pakistan3datlas.app/.MainActivity
 shot launch 15; top
 $A logcat -d | grep -iE 'Capacitor|chromium|cr_|WebGL|GLES|ANR' | cut -c1-260 | tail -40
+if [ $APK = debug ]; then P=$($A shell pidof com.pakistan3datlas.app); $A forward tcp:9222 localabstract:webview_devtools_remote_$P; timeout 60 node app/dbg.mjs; fi
 shot later 45; $A shell top -b -n1 -m 6 | tail -7
 $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A shell cat /sdcard/u.xml | grep -oE 'text="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/" .*bounds=/ /' | head -60
 at() { $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | grep -v 'bounds="\[0,0\]' | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }

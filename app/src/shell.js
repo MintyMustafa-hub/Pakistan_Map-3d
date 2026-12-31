@@ -8,6 +8,9 @@
   /* keeps the closed panel's text out of the strip under the tab bar, behind the phone's own navigation bar */
   document.head.insertAdjacentHTML('beforeend', '<style>@media (max-width:819px) and (orientation:portrait){body.shut .pane{visibility:hidden}}</style>');
 
+  /* an iPhone reports the size of its notch only after the page is laid out, so lay it out again when the header grows */
+  new ResizeObserver(() => dispatchEvent(new Event('resize'))).observe(document.getElementById('hdr'));
+
   /* any CSS colour, or the first colour of a gradient, as [r, g, b] */
   const rgb = c => (c.match(/rgba?\(([^)]+)\)/) || [, '255,255,255'])[1].split(/[ ,/]+/).slice(0, 3).map(Number);
 
