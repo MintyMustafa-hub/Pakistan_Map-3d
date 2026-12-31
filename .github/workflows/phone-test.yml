@@ -25,7 +25,7 @@ jobs:
           npm ci >/dev/null && npm run sync >/dev/null
           keytool -genkeypair -keystore android/app/t.p12 -storetype PKCS12 -storepass testtest -alias atlas -keyalg RSA -validity 100 -dname CN=t
           printf 'storeFile=t.p12\nstorePassword=testtest\nkeyAlias=atlas\n' > android/keystore.properties
-          cd android && ./gradlew -q assembleRelease
+          cd android && ./gradlew -q assembleRelease assembleDebug
       - name: Start phone
         run: |
           sudo chmod 666 /dev/kvm
