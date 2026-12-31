@@ -7,16 +7,14 @@ tap() { $A shell input tap $1 $2; }
 tail -3 /tmp/emu.log; $A shell wm size; $A shell dumpsys package com.google.android.webview | grep -m1 versionName
 sleep 20; $A shell settings put global airplane_mode_on 1; $A shell cmd connectivity airplane-mode enable
 $A shell input keyevent 82
-APK=release; false && [ "$($A shell getprop ro.build.version.sdk)" = 36 ] && APK=debug
+APK=debug; false && [ "$($A shell getprop ro.build.version.sdk)" = 36 ] && APK=debug
 $A install app/android/app/build/outputs/apk/$APK/app-$APK.apk
 $A logcat -c
 $A shell am start -W -n com.pakistan3datlas.app/.MainActivity
 at() { $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | grep -v 'bounds="\[0,0\]' | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
 go() { P=$(at "$1"); echo "tap $1 at $P"; [ -n "$P" ] && tap $P; }
-sleep 40; tap 540 759; shot launch 2
-tap 468 198; shot trade1 0; shot trade5 4; $A shell input keyevent 4; shot back1 1; top
-tap 468 198; sleep 3; tap 187 2259; shot panel2 2; shot panel8 6; $A shell input keyevent 4; sleep 3
-tap 903 198; sleep 3; tap 300 2010; sleep 3; $A shell input keyevent 4; shot tradenight 2
-$A shell input keyevent 4; shot atlasnight 2; top
-$A shell input keyevent 4; sleep 2; top
-$A shell am start -n com.pakistan3datlas.app/.MainActivity >/dev/null; shot reopened 3
+sleep 45; P=$($A shell pidof com.pakistan3datlas.app); $A forward tcp:9222 localabstract:webview_devtools_remote_$P; timeout 170 node app/perf.mjs
+$A shell am force-stop com.pakistan3datlas.app; $A shell am start -n com.pakistan3datlas.app/.MainActivity >/dev/null; sleep 25
+tap 468 198; shot trade 4; tap 187 2259; shot panel 5; $A shell input keyevent 4; sleep 3
+tap 903 198; sleep 4; tap 300 2010; sleep 4; $A shell input keyevent 4; shot tradenight 4
+$A shell input keyevent 4; shot atlasnight 4; top

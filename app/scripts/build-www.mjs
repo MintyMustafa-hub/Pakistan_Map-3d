@@ -40,6 +40,11 @@ for (const page of ['index.html', 'traderoutes.html']) {
     }
     if (lo < b[0] || lo > b[2] || la < b[1] || la > b[3]) return false;
 `, page);
+    /* The map stops drawing while another page covers it. shell.js starts it again. */
+    html = one(html, 'function frame() {\n    requestAnimationFrame(frame);\n', `function frame() {
+    if (document.body.classList.contains('covered')) { window.drawMap = frame; return; }
+    requestAnimationFrame(frame);
+`, page);
     html = one(html, '</body>', '<script src="app/capacitor.js"></script><script src="app/shell.js"></script></body>', page);
   } else {
     /* This page runs in a frame over the 3D map, and shell.js in the 3D map looks after it. */

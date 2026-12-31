@@ -13,6 +13,7 @@
   const PANEL = '@media (max-width:819px) and (orientation:portrait){body.shut .pane{visibility:hidden}}';
   document.head.insertAdjacentHTML('beforeend', '<style>' + PANEL +
     '.over{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:0;background:var(--bg);visibility:hidden}.over.on{visibility:visible}' +
+    'body.covered>:not(.over){visibility:hidden!important}' +
     '#insets{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style>');
   const probe = document.createElement('div');
   probe.id = 'insets';
@@ -56,6 +57,9 @@
     for (const e of document.body.children) e.inert = page ? e !== frames[page] : e.classList.contains('over');
     if (current === PRIVACY && page !== PRIVACY) { frames[PRIVACY].remove(); delete frames[PRIVACY]; }
     current = page;
+    /* the covered 3D map is hidden and stops drawing, which leaves the phone's full speed to the page on top */
+    document.body.classList.toggle('covered', !!page);
+    if (!page && window.drawMap) { const draw = window.drawMap; window.drawMap = null; dispatchEvent(new Event('resize')); draw(); }
   }
 
   /* Links between the app's own pages switch frames. All other links go through the main page, which opens the browser. */
