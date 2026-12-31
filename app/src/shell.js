@@ -59,7 +59,7 @@
     current = page;
     /* the covered 3D map is hidden and stops drawing, which leaves the phone's full speed to the page on top */
     document.body.classList.toggle('covered', !!page);
-    if (!page && window.drawMap) { const draw = window.drawMap; window.drawMap = null; dispatchEvent(new Event('resize')); draw(); }
+    if (!page && window.drawMap) { const draw = window.drawMap; window.drawMap = null; drawn = ''; draw(); }   // an empty `drawn` (in the 3D map's own code) asks for a fresh picture
   }
 
   /* Links between the app's own pages switch frames. All other links go through the main page, which opens the browser. */
