@@ -1,0 +1,60 @@
+name: Temporary phone test
+on:
+  push:
+    branches: [claude/project-thread-xf0twk]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['android-35;google_apis', 'android-37.0;google_apis']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build and sign the release app with a throwaway key
+        working-directory: app
+        run: |
+          npm ci >/dev/null && npm run sync >/dev/null
+          keytool -genkeypair -keystore android/app/t.p12 -storetype PKCS12 -storepass testtest -alias atlas -keyalg RSA -validity 100 -dname CN=t
+          printf 'storeFile=t.p12\nstorePassword=testtest\nkeyAlias=atlas\n' > android/keystore.properties
+          cd android && ./gradlew -q assembleRelease
+      - name: Start phone
+        run: |
+          sudo chmod 666 /dev/kvm
+          mkdir -p $ANDROID_AVD_HOME
+          S=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | $S/sdkmanager "emulator" "platform-tools" "system-images;${{ matrix.image }};x86_64" >/dev/null 2>&1
+          echo no | $S/avdmanager create avd -n t -k "system-images;${{ matrix.image }};x86_64" -d pixel_6
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          sleep 15; tail -25 /tmp/emu.log; pgrep -f qemu >/dev/null || exit 1
+          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Use the app
+        run: bash app/phone-test.sh
+  iphone:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: echo "document.querySelector('#guideOk').click(); setTimeout(() => document.querySelector('#navTrade').click(), 9000);" >> src/shell.js; npm ci >/dev/null && npm run sync >/dev/null
+      - run: xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']))")
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" >/dev/null
+          xcrun simctl install "$id" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$id" com.pakistan3datlas.app
+          sleep 30
+          xcrun simctl io "$id" screenshot /tmp/ios.png
+          sips -s format jpeg -s formatOptions 60 --resampleWidth 390 /tmp/ios.png --out /tmp/ios.jpg >/dev/null
+          echo "@@iphone $(base64 -i /tmp/ios.jpg | tr -d '\n')"
