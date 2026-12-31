@@ -1,0 +1,41 @@
+# Checks that the Android and iOS apps still build. It does not publish anything.
+name: App builds
+on:
+  pull_request:
+    paths: ['app/**', 'assets/**', 'data/**', 'vendor/**', '*.html', '.github/workflows/app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: app
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+      - run: cd android && ./gradlew assembleDebug
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build
+      - name: Open the app in the iPhone simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']))")
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$id" com.pakistan3datlas.app
+          sleep 25
+          xcrun simctl spawn "$id" launchctl list | grep com.pakistan3datlas.app
+          xcrun simctl io "$id" screenshot /tmp/ios.png
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-screenshot, path: /tmp/ios.png }

@@ -11,6 +11,8 @@ Live site: https://pakistan3datlas.com/ (GitHub Pages, no build step)
 | `assets/themes.css` | The twelve themes. Each one sets the lettering, shapes, panel and map drawing style as well as the colours |
 | `assets/fonts/` | The lettering used by the themes, all under the SIL Open Font License. Browsers download only what the current theme needs |
 | `vendor/three.min.js` | Three.js r128 (MIT), the 3D library used by the atlas |
+| `app/` | The Android and iOS app, which packs this site. See `app/README.md` |
+| `privacy.html` | Privacy policy, needed by the app stores |
 | `tools/` | Script that rebuilds the Trade Routes data. Not needed to run the site |
 
 `tools/approved-geometry.json` holds the approved provinces, Kashmir and Line of Control shapes. Do not edit it.
