@@ -29,7 +29,22 @@ for (const page of ['index.html', 'traderoutes.html']) {
   const chai = html.match(/<a [^>]*id="navChai"[^>]*>.*?<\/a>/s);
   if (!chai) throw new Error(`${page}: chai link not found`);
   html = one(html, chai[0], '<a href="privacy.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg>Privacy</a>', page);
-  html = one(html, '</body>', '<script src="app/capacitor.js"></script><script src="app/shell.js"></script></body>', page);
+  if (page === 'index.html') {
+    /* Most of the 3D map's start-up time goes on testing points against every border. Points outside a border's
+       bounding box are never inside it, so skip those: the result is the same. */
+    html = one(html, 'function inRing(lo, la, ring) {\n', `function inRing(lo, la, ring) {
+    let b = ring.box;
+    if (!b) {
+        b = ring.box = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const p of ring) b[0] = Math.min(b[0], p[0]), b[1] = Math.min(b[1], p[1]), b[2] = Math.max(b[2], p[0]), b[3] = Math.max(b[3], p[1]);
+    }
+    if (lo < b[0] || lo > b[2] || la < b[1] || la > b[3]) return false;
+`, page);
+    html = one(html, '</body>', '<script src="app/capacitor.js"></script><script src="app/shell.js"></script></body>', page);
+  } else {
+    /* This page runs in a frame over the 3D map, and shell.js in the 3D map looks after it. */
+    html = one(html, '</body>', '<script>window.SITE = SITE</script></body>', page);
+  }
   writeFileSync(join(www, page), html);
 }
 console.log('www/ is ready');

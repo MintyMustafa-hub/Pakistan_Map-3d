@@ -4,8 +4,8 @@ One [Capacitor](https://capacitorjs.com) project that packs the website in the f
 
 | Path | What it is |
 | --- | --- |
-| `scripts/build-www.mjs` | Copies the site into `www/`, adds `src/shell.js`, and swaps the chai link for the privacy page |
-| `src/shell.js` | App-only behaviour: status bar colours and the back button |
+| `scripts/build-www.mjs` | Copies the site into `www/`, adds `src/shell.js`, speeds up the 3D map's start, and swaps the chai link for the privacy page |
+| `src/shell.js` | App-only behaviour: keeps both maps open so switching is instant, status bar colours, and the back button |
 | `android/`, `ios/` | The two native projects |
 | `scripts/make-icons.py` | Redraws the icons from `tools/approved-geometry.json` |
 | `store/` | Pictures for the store listing |
