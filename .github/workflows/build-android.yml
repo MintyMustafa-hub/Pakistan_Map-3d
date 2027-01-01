@@ -2,17 +2,14 @@
 # With the two secrets below it builds the signed app for Google Play. Without them it builds a test app only.
 #   ATLAS_KEY           the file atlas-upload-key.p12, as base64 text
 #   ATLAS_KEY_SETTINGS  everything in the file keystore.properties
-name: Temporary button test
+name: Build the Android app
 on:
-  push:
-    branches: [claude/project-thread-wndjim]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix: { key: [none, throwaway] }
     timeout-minutes: 30
     defaults:
       run:
@@ -26,13 +23,9 @@ jobs:
       - run: npm ci && npm run www && npx cap sync android
       - name: Build
         env:
-          KIND: ${{ matrix.key }}
+          ATLAS_KEY: ${{ secrets.ATLAS_KEY }}
+          ATLAS_KEY_SETTINGS: ${{ secrets.ATLAS_KEY_SETTINGS }}
         run: |
-          if [ "$KIND" = throwaway ]; then
-            keytool -genkeypair -keystore /tmp/k.p12 -storetype PKCS12 -storepass throwaway1 -alias t -keyalg RSA -dname CN=throwaway
-            ATLAS_KEY=$(base64 /tmp/k.p12)
-            ATLAS_KEY_SETTINGS=$(printf 'storeFile=atlas-upload-key.p12\r\nstorePassword=throwaway1\r\nkeyAlias=t')
-          fi
           name=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
           code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle)
           out="$RUNNER_TEMP/out/Pakistan-3D-Atlas-$name"
@@ -56,11 +49,6 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ matrix.key }}
+          name: Pakistan-3D-Atlas-app
           path: ${{ runner.temp }}/out/
           retention-days: 14
-      - if: always()
-        working-directory: ${{ runner.temp }}
-        run: |
-          ls -la out; cd "$GITHUB_WORKSPACE"; git status --short
-          for f in "$RUNNER_TEMP"/out/*.apk; do $(ls -d $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs "$f" | head -2; done
