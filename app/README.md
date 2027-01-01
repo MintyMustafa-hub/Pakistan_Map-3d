@@ -15,6 +15,8 @@ Build for Android (Node 24, Java 21, Android SDK 37):
     npm ci && npm run sync
     cd android && ./gradlew assembleRelease bundleRelease
 
+Or let GitHub build it: **Actions**, **Build the Android app**, **Run workflow**. The files appear under Artifacts on the run's page for 14 days. It makes a signed app only if the repository secrets `ATLAS_KEY` (the `.p12` file as base64 text) and `ATLAS_KEY_SETTINGS` (the contents of `keystore.properties`) are saved, and a test app otherwise.
+
 Raise `versionCode` and `versionName` in `android/app/build.gradle` for every upload. Without `android/keystore.properties` the result is unsigned. The signing key must never be committed: this repository is public.
 
 For iOS, run the same first line and open `ios/App/App.xcodeproj` in Xcode 26 or later on a Mac. `.github/workflows/app.yml` checks that both apps build.
