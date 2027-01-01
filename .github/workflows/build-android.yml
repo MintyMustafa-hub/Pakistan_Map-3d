@@ -1,0 +1,66 @@
+# The "Run workflow" button that builds the Android app. It publishes nothing: the finished files are downloaded from the run's page.
+# With the two secrets below it builds the signed app for Google Play. Without them it builds a test app only.
+#   ATLAS_KEY           the file atlas-upload-key.p12, as base64 text
+#   ATLAS_KEY_SETTINGS  everything in the file keystore.properties
+name: Temporary button test
+on:
+  push:
+    branches: [claude/project-thread-wndjim]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { key: [none, throwaway] }
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run www && npx cap sync android
+      - name: Build
+        env:
+          KIND: ${{ matrix.key }}
+        run: |
+          if [ "$KIND" = throwaway ]; then
+            keytool -genkeypair -keystore /tmp/k.p12 -storetype PKCS12 -storepass throwaway1 -alias t -keyalg RSA -dname CN=throwaway
+            ATLAS_KEY=$(base64 /tmp/k.p12)
+            ATLAS_KEY_SETTINGS=$(printf 'storeFile=atlas-upload-key.p12\r\nstorePassword=throwaway1\r\nkeyAlias=t')
+          fi
+          name=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle)
+          out="$RUNNER_TEMP/out/Pakistan-3D-Atlas-$name"
+          mkdir -p "$RUNNER_TEMP/out"
+          cd android
+          if [ -n "$ATLAS_KEY" ] && [ -n "$ATLAS_KEY_SETTINGS" ]; then
+            trap 'rm -f keystore.properties app/atlas-upload-key.p12' EXIT
+            printf '%s\n' "$ATLAS_KEY_SETTINGS" | tr -d '\r' > keystore.properties
+            printf '%s' "$ATLAS_KEY" | base64 -di > app/atlas-upload-key.p12
+            ./gradlew assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$out.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "$out-play-store.aab"
+            echo "Built the signed app, version $name (version code $code). Upload the .aab file to Google Play, and try the .apk file on your phone first." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$ATLAS_KEY$ATLAS_KEY_SETTINGS" ]; then
+            echo "::error::Only one of the two signing secrets is saved. Add both ATLAS_KEY and ATLAS_KEY_SETTINGS, or neither."
+            exit 1
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$out-test-only.apk"
+            echo "Built a test app, version $name. Google Play will not accept it, because the signing key is not saved in this repository's secrets. Remove any other copy of the app from your phone before installing it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.key }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 14
+      - if: always()
+        working-directory: ${{ runner.temp }}
+        run: |
+          ls -la out; cd "$GITHUB_WORKSPACE"; git status --short
+          for f in "$RUNNER_TEMP"/out/*.apk; do $(ls -d $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs "$f" | head -2; done
